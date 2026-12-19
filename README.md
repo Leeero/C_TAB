@@ -135,7 +135,7 @@ public/
 
 ## 版本与发布
 
-- `package.json`、`public/manifest.json` 版本保持同步（当前 3.0.0）。
+- `package.json`、`public/manifest.json` 版本保持同步（当前 2.0.0）。
 - `.github/workflows/ci.yml`：`npm ci` → `typecheck` → `lint` → `test` → `build:extension`。
 - `.github/workflows/release.yml`：使用 `npm ci`，tag 推送时构建并发布 `c-tab.zip`。
 - `c-tab.zip`、`dist/` 不进版本库。

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "C_TAB",
-  "version": "3.0.0",
+  "version": "2.0.0",
   "description": "美观高效的新标签页：分类管理常用链接、本地搜索、标签页会话与自定义背景。",
   "minimum_chrome_version": "104",
   "permissions": [
