@@ -8,35 +8,33 @@ const execAsync = promisify(exec)
 
 async function buildZip() {
   try {
-    // 1. 构建项目
+    // 1. 构建（包含类型检查与 Vite 打包）
     console.log('Building project...')
-    await execAsync('npm run build')
+    await execAsync('npm run build', { cwd: process.cwd() })
 
-    // 2. 创建 zip
+    // 2. 打包 dist
     console.log('Creating zip file...')
-    const output = createWriteStream(join(__dirname, '../c-tab.zip'))
-    const archive = archiver('zip', {
-      zlib: { level: 9 } // 最高压缩级别
-    })
+    const outputPath = join(process.cwd(), 'c-tab.zip')
+    const output = createWriteStream(outputPath)
+    const archive = archiver('zip', { zlib: { level: 9 } })
 
-    output.on('close', () => {
-      console.log(`Archive created: ${archive.pointer()} total bytes`)
-    })
-
-    archive.on('error', (err) => {
-      throw err
+    const closed = new Promise<void>((resolve, reject) => {
+      output.on('close', () => {
+        console.log(`Archive created: ${outputPath} (${archive.pointer()} bytes)`)
+        resolve()
+      })
+      output.on('error', reject)
+      archive.on('error', reject)
     })
 
     archive.pipe(output)
-
-    // 3. 添加构建文件到 zip
-    archive.directory('dist/', false)
-
+    archive.directory(join(process.cwd(), 'dist'), false)
     await archive.finalize()
+    await closed
   } catch (error) {
     console.error('Build failed:', error)
     process.exit(1)
   }
 }
 
-buildZip() 
+void buildZip()

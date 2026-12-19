@@ -1,15 +1,18 @@
 {
   "name": "customize_tab",
   "private": true,
-  "version": "1.0.2",
+  "version": "3.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
-    "build:extension": "tsc && vite build && npm run copy-files",
-    "copy-files": "mkdir -p dist && mkdir -p dist/assets && cp public/manifest.json dist/ && cp -r public/icons dist/",
+    "typecheck": "tsc -b --pretty false",
+    "build": "npm run typecheck && vite build",
+    "build:extension": "npm run build",
     "dev:extension": "vite build --watch",
-    "dev:watch": "npm run copy-files && tsx scripts/dev.ts",
+    "dev:watch": "tsx scripts/dev.ts",
     "lint": "eslint .",
     "preview": "vite preview",
     "build:zip": "tsx scripts/build-zip.ts",
