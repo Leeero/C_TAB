@@ -1,39 +1,31 @@
-/* ── 搜索框容器 ─────────────────────────────────── */
+/* ── 搜索框 / 命令面板 ─────────────────────────────── */
 .search-container {
-  position: fixed;
-  top: 8%;
-  left: 152px;
-  right: 0;
-  z-index: 99;
-  pointer-events: none;
-  display: flex;
-  justify-content: center;
+  width: 100%;
+  max-width: 680px;
+  position: relative;
 }
 
 .search-box {
   width: 100%;
-  max-width: 680px;
-  pointer-events: auto;
   position: relative;
 }
 
-/* ── 输入框 ─────────────────────────────────────── */
 .search-box .search-input.ant-input-affix-wrapper {
   height: 52px;
   padding: 0 20px;
   font-size: 15px;
-  border-radius: 26px;
-  background: rgba(255, 255, 255, 0.92);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1.5px solid rgba(0, 0, 0, 0.06);
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06), 0 0 0 0 transparent;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1.5px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .search-box--focused .search-input.ant-input-affix-wrapper {
-  border-color: #1890ff;
-  box-shadow: 0 4px 20px rgba(24, 144, 255, 0.15), 0 0 0 3px rgba(24, 144, 255, 0.08);
+  border-color: var(--accent);
+  box-shadow: 0 4px 20px rgba(var(--accent-rgb), 0.16), 0 0 0 3px rgba(var(--accent-rgb), 0.1);
 }
 
 .search-box .ant-input {
@@ -42,7 +34,7 @@
 }
 
 .search-box .ant-input::placeholder {
-  color: #bfbfbf;
+  color: var(--text-tertiary);
   font-size: 14px;
 }
 
@@ -51,75 +43,94 @@
   display: flex;
   align-items: center;
   font-size: 18px;
-  color: #8c8c8c;
+  color: var(--text-tertiary);
   margin-right: 4px;
 }
 
+.search-engine-img {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
 .search-engine-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border: none;
+  border-radius: var(--radius-pill);
   font-size: 12px;
-  color: #8c8c8c;
-  padding: 3px 10px;
-  background: rgba(0, 0, 0, 0.03);
-  border-radius: 12px;
-  transition: all 0.2s;
+  color: var(--text-secondary);
+  background: var(--surface-muted);
   white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
+.search-engine-tag:hover,
 .search-box--focused .search-engine-tag {
-  background: rgba(24, 144, 255, 0.08);
-  color: #1890ff;
+  background: rgba(var(--accent-rgb), 0.12);
+  color: var(--accent);
 }
 
-/* ── 下拉建议面板 ───────────────────────────────── */
+/* ── 面板 ───────────────────────────────────────── */
 .search-suggestions {
   position: absolute;
   top: calc(100% + 8px);
   left: 0;
   right: 0;
-  background: #fff;
-  border-radius: 16px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.04);
-  overflow: hidden;
-  animation: suggestionSlideIn 0.2s ease-out;
+  max-height: min(62vh, 520px);
+  overflow-y: auto;
+  background: var(--surface-solid);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  z-index: 50;
+  animation: suggestionSlideIn 0.18s ease-out;
 }
 
 @keyframes suggestionSlideIn {
-  from { opacity: 0; transform: translateY(-8px); }
+  from { opacity: 0; transform: translateY(-6px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-.search-suggestions-header {
-  padding: 12px 16px 8px;
-  font-size: 12px;
-  color: #8c8c8c;
+.search-group-header {
   display: flex;
   align-items: center;
   gap: 6px;
+  padding: 10px 16px 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-tertiary);
 }
 
 .search-suggestion-item {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 16px;
+  padding: 9px 16px;
   cursor: pointer;
-  transition: background 0.15s;
+  transition: background 0.12s ease;
 }
 
-.search-suggestion-item:hover {
-  background: #f5f5f5;
+.search-suggestion-item:hover,
+.search-suggestion-item.active {
+  background: rgba(var(--accent-rgb), 0.1);
 }
 
 .suggestion-icon {
   width: 32px;
   height: 32px;
-  border-radius: 8px;
-  background: #f5f5f5;
+  border-radius: var(--radius-md);
+  background: var(--surface-muted);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   overflow: hidden;
+  color: var(--text-tertiary);
+  font-size: 15px;
 }
 
 .suggestion-icon img {
@@ -128,20 +139,22 @@
   object-fit: contain;
 }
 
-.suggestion-icon .anticon {
-  font-size: 14px;
-  color: #bfbfbf;
+.suggestion-icon--plain {
+  color: var(--accent);
 }
 
 .suggestion-info {
   flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
 }
 
 .suggestion-title {
   font-size: 14px;
   font-weight: 500;
-  color: #1f1f1f;
+  color: var(--text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -149,10 +162,30 @@
 
 .suggestion-url {
   font-size: 12px;
-  color: #8c8c8c;
+  color: var(--text-tertiary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.suggestion-category {
+  flex-shrink: 0;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-muted);
+  color: var(--text-secondary);
+  max-width: 96px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search-highlight {
+  background: rgba(250, 173, 20, 0.35);
+  color: inherit;
+  padding: 0 1px;
+  border-radius: 2px;
 }
 
 .suggestion-dock-btn {
@@ -161,109 +194,40 @@
   cursor: pointer;
   padding: 4px;
   font-size: 14px;
-  color: #bfbfbf;
-  transition: color 0.2s;
+  color: var(--text-tertiary);
+  transition: color 0.2s ease;
   flex-shrink: 0;
 }
 
-.suggestion-dock-btn:hover {
-  color: #faad14;
+.suggestion-dock-btn:hover,
+.suggestion-dock-btn:focus-visible {
+  color: var(--warning);
 }
 
 .search-suggestions-footer {
-  padding: 10px 16px;
-  font-size: 13px;
-  color: #1890ff;
-  cursor: pointer;
-  border-top: 1px solid #f0f0f0;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  transition: background 0.15s;
+  position: sticky;
+  bottom: 0;
+  padding: 8px 16px;
+  font-size: 11px;
+  color: var(--text-tertiary);
+  border-top: 1px solid var(--border);
+  background: var(--surface-solid);
 }
 
-.search-suggestions-footer:hover {
-  background: #f5f5f5;
-}
-
-/* ── 深色模式 ────────────────────────────────────── */
-@media (prefers-color-scheme: dark) {
+@media (max-width: 640px) {
   .search-box .search-input.ant-input-affix-wrapper {
-    background: rgba(30, 30, 30, 0.92);
-    border-color: rgba(255, 255, 255, 0.1);
-  }
-
-  .search-box .ant-input {
-    color: rgba(255, 255, 255, 0.85);
-  }
-
-  .search-box .ant-input::placeholder {
-    color: rgba(255, 255, 255, 0.3);
-  }
-
-  .search-engine-icon {
-    color: rgba(255, 255, 255, 0.45);
-  }
-
-  .search-engine-tag {
-    background: rgba(255, 255, 255, 0.06);
-    color: rgba(255, 255, 255, 0.45);
-  }
-
-  .search-box--focused .search-engine-tag {
-    background: rgba(24, 144, 255, 0.15);
-    color: #40a9ff;
-  }
-
-  .search-suggestions {
-    background: #1f1f1f;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.06);
-  }
-
-  .search-suggestions-header {
-    color: rgba(255, 255, 255, 0.45);
-  }
-
-  .search-suggestion-item:hover {
-    background: rgba(255, 255, 255, 0.06);
-  }
-
-  .suggestion-icon {
-    background: rgba(255, 255, 255, 0.06);
-  }
-
-  .suggestion-title {
-    color: rgba(255, 255, 255, 0.85);
-  }
-
-  .suggestion-url {
-    color: rgba(255, 255, 255, 0.35);
-  }
-
-  .suggestion-dock-btn {
-    color: rgba(255, 255, 255, 0.2);
+    height: 46px;
+    border-radius: var(--radius-pill);
+    padding: 0 16px;
   }
 
   .search-suggestions-footer {
-    color: #40a9ff;
-    border-top-color: rgba(255, 255, 255, 0.06);
-  }
-
-  .search-suggestions-footer:hover {
-    background: rgba(255, 255, 255, 0.06);
+    display: none;
   }
 }
 
-/* ── 响应式 ──────────────────────────────────────── */
-@media (max-width: 768px) {
-  .search-container {
-    left: 0;
-    padding: 0 16px;
-  }
-
-  .search-box .search-input.ant-input-affix-wrapper {
-    height: 46px;
-    border-radius: 23px;
-    padding: 0 16px;
+@media (prefers-reduced-motion: reduce) {
+  .search-suggestions {
+    animation: none;
   }
 }
