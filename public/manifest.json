@@ -1,23 +1,29 @@
 {
   "manifest_version": 3,
-  "name": "Tab Manager",
-  "version": "2.0",
-  "description": "A tab manager extension with session management, tags, and more",
+  "name": "C_TAB",
+  "version": "3.0.0",
+  "description": "美观高效的新标签页：分类管理常用链接、本地搜索、标签页会话与自定义背景。",
+  "minimum_chrome_version": "104",
   "permissions": [
     "storage",
     "tabs",
     "activeTab",
+    "contextMenus",
+    "favicon"
+  ],
+  "optional_permissions": [
     "bookmarks",
-    "tabGroups",
-    "contextMenus"
+    "tabGroups"
   ],
   "chrome_url_overrides": {
     "newtab": "index.html"
   },
   "action": {
     "default_popup": "popup.html",
+    "default_title": "保存到 C_TAB",
     "default_icon": {
       "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
       "48": "icons/icon-48.png",
       "128": "icons/icon-128.png"
     }
@@ -28,27 +34,22 @@
   },
   "icons": {
     "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
     "48": "icons/icon-48.png",
     "128": "icons/icon-128.png"
   },
-  "content_scripts": [
-    {
-      "matches": ["<all_urls>"],
-      "js": ["content.js"]
-    }
-  ],
   "commands": {
     "open-search": {
       "suggested_key": {
-        "default": "Ctrl+Shift+S",
-        "mac": "Command+Shift+S"
+        "default": "Alt+Shift+S",
+        "mac": "Alt+Shift+S"
       },
-      "description": "聚焦搜索框"
+      "description": "打开 C_TAB 并聚焦搜索框"
     },
     "quick-save": {
       "suggested_key": {
-        "default": "Ctrl+Shift+D",
-        "mac": "Command+Shift+D"
+        "default": "Alt+Shift+D",
+        "mac": "Alt+Shift+D"
       },
       "description": "快速收藏当前页面"
     }

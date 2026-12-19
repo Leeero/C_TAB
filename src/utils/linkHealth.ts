@@ -1,104 +1,109 @@
-import { loadLinks } from './storage'
+import type { HealthRecord, SavedLink } from '../types'
+import { HEALTH_KEY } from '../shared/db/schema'
 
-const HEALTH_KEY = 'ctab_link_health'
-const CHECK_INTERVAL = 24 * 60 * 60 * 1000 // 24小时
+const CHECK_INTERVAL = 24 * 60 * 60 * 1000
+const CONCURRENCY = 4
+const TIMEOUT_MS = 8000
 
-interface HealthRecord {
-  url: string
-  status: 'ok' | 'error' | 'checking'
-  lastChecked: number
-  statusCode?: number
-}
+export type HealthMap = Record<string, HealthRecord>
 
-// 获取所有健康记录
-const getHealthRecords = async (): Promise<Map<string, HealthRecord>> => {
+export async function loadHealthRecords(): Promise<HealthMap> {
   try {
-    const result = await chrome.storage.local.get(HEALTH_KEY)
-    const records = result[HEALTH_KEY] || []
-    const map = new Map<string, HealthRecord>()
-    for (const r of records) map.set(r.url, r)
+    const stored = (await chrome.storage.local.get(HEALTH_KEY)) as Record<string, unknown>
+    const list = stored[HEALTH_KEY]
+    if (!Array.isArray(list)) return {}
+    const map: HealthMap = {}
+    for (const item of list) {
+      if (typeof item !== 'object' || item === null) continue
+      const record = item as Partial<HealthRecord>
+      if (typeof record.url !== 'string') continue
+      if (record.status !== 'ok' && record.status !== 'error') continue
+      map[record.url] = {
+        url: record.url,
+        status: record.status,
+        lastChecked: typeof record.lastChecked === 'number' ? record.lastChecked : 0,
+      }
+    }
     return map
   } catch {
-    return new Map()
+    return {}
   }
 }
 
-// 保存健康记录
-const saveHealthRecords = async (records: Map<string, HealthRecord>) => {
-  const arr = Array.from(records.values())
-  await chrome.storage.local.set({ [HEALTH_KEY]: arr })
+async function saveHealthRecords(map: HealthMap): Promise<void> {
+  try {
+    await chrome.storage.local.set({ [HEALTH_KEY]: Object.values(map) })
+  } catch (error) {
+    console.warn('C_TAB: 保存链接检测结果失败', error)
+  }
 }
 
-// 检测单个链接
-const checkSingleLink = async (url: string): Promise<HealthRecord> => {
+/**
+ * 用 no-cors HEAD 请求判断“网络是否可达”。
+ * 响应是不透明的（读不到状态码），因此只能区分 resolve / reject；
+ * 服务器返回 4xx/5xx 仍算可达，不会误报为失效。
+ */
+async function checkSingleLink(url: string): Promise<HealthRecord> {
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), TIMEOUT_MS)
   try {
-    const controller = new AbortController()
-    const timeout = setTimeout(() => controller.abort(), 8000)
-    const response = await fetch(url, {
+    await fetch(url, {
       method: 'HEAD',
       mode: 'no-cors',
+      cache: 'no-store',
+      redirect: 'follow',
       signal: controller.signal,
     })
-    clearTimeout(timeout)
-    return {
-      url,
-      status: 'ok',
-      lastChecked: Date.now(),
-      statusCode: response.status,
-    }
+    return { url, status: 'ok', lastChecked: Date.now() }
   } catch {
-    return {
-      url,
-      status: 'error',
-      lastChecked: Date.now(),
-    }
+    return { url, status: 'error', lastChecked: Date.now() }
+  } finally {
+    clearTimeout(timeout)
   }
 }
 
-// 批量检测链接（带节流）
-export const checkAllLinks = async (
+export interface CheckLinksOptions {
   onProgress?: (checked: number, total: number) => void
-): Promise<Map<string, HealthRecord>> => {
-  const links = await loadLinks()
-  const records = await getHealthRecords()
-  const now = Date.now()
+  force?: boolean
+}
 
-  // 只检测超过 24 小时未检测的链接
-  const toCheck = links.filter(link => {
-    const record = records.get(link.url)
-    return !record || (now - record.lastChecked) > CHECK_INTERVAL
+/**
+ * 批量检测链接可达性：24 小时内检测过的链接跳过（force 时全部重测），
+ * 限制 4 个并发并每 5 条落盘一次。
+ */
+export async function checkAllLinks(
+  links: SavedLink[],
+  options: CheckLinksOptions = {}
+): Promise<HealthMap> {
+  const records = await loadHealthRecords()
+  const now = Date.now()
+  const uniqueLinks = Array.from(new Map(links.map(link => [link.url, link])).values())
+  const toCheck = uniqueLinks.filter(link => {
+    const record = records[link.url]
+    return options.force || !record || now - record.lastChecked > CHECK_INTERVAL
   })
 
+  const total = toCheck.length
+  options.onProgress?.(0, total)
+  if (total === 0) return records
+
+  let cursor = 0
   let checked = 0
-  for (const link of toCheck) {
-    const result = await checkSingleLink(link.url)
-    records.set(link.url, result)
-    checked++
-    onProgress?.(checked, toCheck.length)
-    // 每检测 5 个保存一次
-    if (checked % 5 === 0) {
-      await saveHealthRecords(records)
+  const worker = async (): Promise<void> => {
+    while (cursor < total) {
+      const index = cursor++
+      const link = toCheck[index]
+      const record = await checkSingleLink(link.url)
+      records[link.url] = record
+      checked++
+      options.onProgress?.(checked, total)
+      if (checked % 5 === 0) await saveHealthRecords(records)
     }
   }
 
+  await Promise.all(
+    Array.from({ length: Math.min(CONCURRENCY, total) }, () => worker())
+  )
   await saveHealthRecords(records)
   return records
-}
-
-// 获取链接健康状态
-export const getLinkHealth = async (url: string): Promise<'ok' | 'error' | 'unknown'> => {
-  const records = await getHealthRecords()
-  const record = records.get(url)
-  if (!record) return 'unknown'
-  return record.status
-}
-
-// 批量获取健康状态
-export const getLinksHealthMap = async (): Promise<Map<string, 'ok' | 'error' | 'unknown'>> => {
-  const records = await getHealthRecords()
-  const map = new Map<string, 'ok' | 'error' | 'unknown'>()
-  for (const [url, record] of records) {
-    map.set(url, record.status)
-  }
-  return map
 }

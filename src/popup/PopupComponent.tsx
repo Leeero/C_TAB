@@ -1,157 +1,268 @@
-import React, { useState, useEffect } from 'react'
-import { Input, Button, Select, Space, message } from 'antd'
-import { PlusOutlined } from '@ant-design/icons'
+import { useEffect, useState } from 'react'
+import type { FC } from 'react'
 import './PopupComponent.css'
-import { Category } from '../types'
+import type { Category } from '../types'
+import { getDbSnapshot, mutate, refreshDb } from '../shared/db/client'
+import { LAST_CATEGORY_KEY, genId, normalizeUrl, titleFromUrl, urlKey } from '../shared/db/schema'
 
-const { Option } = Select
-
-interface PopupProps {
-  onSave: (title: string, url: string, icon: string, categoryId: string) => void
-  onAddCategory: (name: string) => Promise<Category>
+interface PendingSave {
+  url: string
+  title: string
 }
 
-const PopupComponent: React.FC<PopupProps> = ({ onSave, onAddCategory }) => {
+interface ConsumeResponse {
+  ok?: boolean
+  data?: PendingSave | null
+}
+
+interface Notice {
+  type: 'error' | 'success' | 'warning'
+  text: string
+}
+
+const PopupComponent: FC = () => {
   const [title, setTitle] = useState('')
   const [url, setUrl] = useState('')
-  const [icon, setIcon] = useState('')
   const [categories, setCategories] = useState<Category[]>([])
-  const [selectedCategory, setSelectedCategory] = useState<string>('')
+  const [selectedCategory, setSelectedCategory] = useState('')
   const [isAddingCategory, setIsAddingCategory] = useState(false)
   const [newCategoryName, setNewCategoryName] = useState('')
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [notice, setNotice] = useState<Notice | null>(null)
 
   useEffect(() => {
-    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-      const currentTab = tabs[0]
-      if (currentTab) {
-        setTitle(currentTab.title || '')
-        setUrl(currentTab.url || '')
-        if (currentTab.favIconUrl) {
-          setIcon(currentTab.favIconUrl)
+    let alive = true
+    const init = async (): Promise<void> => {
+      const db = await refreshDb()
+      if (alive && db) {
+        setCategories(db.categories)
+        setSelectedCategory(db.categories[0]?.id ?? '')
+      }
+
+      // 记住上次使用的分类
+      try {
+        const stored = (await chrome.storage.local.get(LAST_CATEGORY_KEY)) as Record<string, unknown>
+        const last = stored[LAST_CATEGORY_KEY]
+        if (alive && typeof last === 'string' && db?.categories.some(category => category.id === last)) {
+          setSelectedCategory(last)
+        }
+      } catch {
+        // 忽略
+      }
+
+      // 右键菜单 / 快捷键触发的保存：数据来自 background
+      let pending: PendingSave | null = null
+      try {
+        const response = (await chrome.runtime.sendMessage({ type: 'pending-save/consume' })) as ConsumeResponse | undefined
+        if (response?.ok && response.data) pending = response.data
+      } catch {
+        // 忽略
+      }
+
+      if (pending) {
+        if (alive) {
+          const normalized = normalizeUrl(pending.url) ?? pending.url
+          setUrl(normalized)
+          setTitle(pending.title?.trim() || titleFromUrl(pending.url))
+        }
+      } else {
+        try {
+          const tabs = await chrome.tabs.query({ active: true, currentWindow: true })
+          const tab = tabs[0]
+          if (alive && tab) {
+            setTitle(tab.title || '')
+            setUrl(tab.url || '')
+          }
+        } catch {
+          // 忽略
         }
       }
-    })
-
-    chrome.storage.sync.get(['categories'], (result) => {
-      if (result.categories) {
-        setCategories(result.categories)
-        // 读取上次使用的分类
-        chrome.storage.local.get(['ctab_last_category'], (local) => {
-          const lastCat = local.ctab_last_category
-          if (lastCat && result.categories.some((c: Category) => c.id === lastCat)) {
-            setSelectedCategory(lastCat)
-          } else if (result.categories.length > 0) {
-            setSelectedCategory(result.categories[0].id)
-          }
-        })
-      }
-    })
+      if (alive) setLoading(false)
+    }
+    void init()
+    return () => {
+      alive = false
+    }
   }, [])
 
-  const handleSave = () => {
+  const handleSave = async (): Promise<void> => {
     if (!title.trim() || !url.trim()) {
-      message.error('请填写完整信息')
+      setNotice({ type: 'error', text: '请填写标题和网址' })
       return
     }
     if (!selectedCategory) {
-      message.error('请选择分类')
+      setNotice({ type: 'error', text: '请选择分类' })
       return
     }
-    // 记住本次使用的分类
-    chrome.storage.local.set({ ctab_last_category: selectedCategory })
-    onSave(title, url, icon, selectedCategory)
+    const normalized = normalizeUrl(url)
+    if (!normalized) {
+      setNotice({ type: 'error', text: '请输入合法的 http(s) 链接地址' })
+      return
+    }
+
+    setSaving(true)
+    setNotice(null)
+    try {
+      await refreshDb()
+      const db = getDbSnapshot()
+      if (!db) throw new Error('数据尚未加载')
+      const key = urlKey(normalized)
+      if (db.links.some(link => link.categoryId === selectedCategory && urlKey(link.url) === key)) {
+        setNotice({ type: 'warning', text: '该链接已在当前分类中' })
+        setSaving(false)
+        return
+      }
+      await mutate({
+        type: 'link/add',
+        link: {
+          id: genId(),
+          title: title.trim() || titleFromUrl(normalized),
+          url: normalized,
+          categoryId: selectedCategory,
+          timestamp: Date.now(),
+          isDocked: false,
+        },
+      })
+      try {
+        await chrome.storage.local.set({ [LAST_CATEGORY_KEY]: selectedCategory })
+      } catch {
+        // 忽略
+      }
+      setNotice({ type: 'success', text: '保存成功' })
+      window.setTimeout(() => window.close(), 600)
+    } catch (error) {
+      console.error('C_TAB: 保存链接失败', error)
+      setNotice({ type: 'error', text: error instanceof Error ? error.message : '保存失败' })
+      setSaving(false)
+    }
   }
 
-  const handleAddCategory = async () => {
-    if (!newCategoryName.trim()) {
-      message.error('请输入分类名称')
+  const handleAddCategory = async (): Promise<void> => {
+    const name = newCategoryName.trim()
+    if (!name) {
+      setNotice({ type: 'error', text: '请输入分类名称' })
       return
     }
-
     try {
-      const newCategory = await onAddCategory(newCategoryName.trim())
-      setCategories([...categories, newCategory])
-      setSelectedCategory(newCategory.id)
+      const before = new Set(categories.map(category => category.id))
+      const next = await mutate({
+        type: 'category/add',
+        category: { id: genId(), name, icon: 'AppstoreOutlined', isHome: false },
+      })
+      const created = next.categories.find(category => !before.has(category.id))
+      setCategories(next.categories)
+      if (created) {
+        setSelectedCategory(created.id)
+        try {
+          await chrome.storage.local.set({ [LAST_CATEGORY_KEY]: created.id })
+        } catch {
+          // 忽略
+        }
+      }
       setIsAddingCategory(false)
       setNewCategoryName('')
-      message.success('添加分类成功')
+      setNotice({ type: 'success', text: '分类已添加' })
     } catch (error) {
-      console.error('添加分类失败:', error)
-      message.error('添加分类失败')
+      console.error('C_TAB: 添加分类失败', error)
+      setNotice({ type: 'error', text: '添加分类失败' })
     }
   }
 
   return (
     <div className="popup-container">
-      <div className="site-info">
-        {icon && <img src={icon} alt="" className="site-icon" />}
-        <h3>保存到 C_TAB</h3>
-      </div>
+      <h3 className="popup-title">保存到 C_TAB</h3>
 
-      <div className="form-item">
-        <label>标题</label>
-        <Input
-          value={title}
-          onChange={e => setTitle(e.target.value)}
-          placeholder="输入标题"
-          maxLength={50}
-        />
-      </div>
+      {notice && (
+        <div className={`popup-notice popup-notice-${notice.type}`} role="status">
+          {notice.text}
+        </div>
+      )}
 
-      <div className="form-item">
-        <label>网址</label>
-        <Input
-          value={url}
-          onChange={e => setUrl(e.target.value)}
-          placeholder="输入网址"
-        />
-      </div>
+      <label className="popup-label" htmlFor="popup-title">标题</label>
+      <input
+        id="popup-title"
+        className="popup-input"
+        value={title}
+        onChange={event => setTitle(event.target.value)}
+        placeholder="输入标题"
+        maxLength={80}
+        disabled={loading}
+      />
 
-      <div className="form-item">
-        <label>分类</label>
-        {isAddingCategory ? (
-          <Space.Compact style={{ width: '100%' }}>
-            <Input
-              value={newCategoryName}
-              onChange={e => setNewCategoryName(e.target.value)}
-              placeholder="输入新分类名称"
-              maxLength={10}
-            />
-            <Button type="primary" onClick={handleAddCategory}>
-              确定
-            </Button>
-            <Button onClick={() => {
+      <label className="popup-label" htmlFor="popup-url">网址</label>
+      <input
+        id="popup-url"
+        className="popup-input"
+        value={url}
+        onChange={event => setUrl(event.target.value)}
+        placeholder="https://example.com"
+        disabled={loading}
+        onKeyDown={event => {
+          if (event.key === 'Enter' && !event.nativeEvent.isComposing) void handleSave()
+        }}
+      />
+
+      <label className="popup-label" htmlFor="popup-category">分类</label>
+      {isAddingCategory ? (
+        <div className="popup-row">
+          <input
+            id="popup-category"
+            className="popup-input"
+            value={newCategoryName}
+            onChange={event => setNewCategoryName(event.target.value)}
+            placeholder="新分类名称"
+            maxLength={10}
+            autoFocus
+            onKeyDown={event => {
+              if (event.key === 'Enter' && !event.nativeEvent.isComposing) void handleAddCategory()
+            }}
+          />
+          <button type="button" className="popup-btn popup-btn-primary" onClick={() => { void handleAddCategory() }}>确定</button>
+          <button
+            type="button"
+            className="popup-btn"
+            onClick={() => {
               setIsAddingCategory(false)
               setNewCategoryName('')
-            }}>
-              取消
-            </Button>
-          </Space.Compact>
-        ) : (
-          <Space.Compact style={{ width: '100%' }}>
-            <Select
-              style={{ flex: 1 }}
-              value={selectedCategory}
-              onChange={setSelectedCategory}
-              placeholder="选择分类"
-            >
-              {categories.map(category => (
-                <Option key={category.id} value={category.id}>
-                  {category.name}
-                </Option>
-              ))}
-            </Select>
-            <Button
-              icon={<PlusOutlined />}
-              onClick={() => setIsAddingCategory(true)}
-            />
-          </Space.Compact>
-        )}
-      </div>
+            }}
+          >
+            取消
+          </button>
+        </div>
+      ) : (
+        <div className="popup-row">
+          <select
+            id="popup-category"
+            className="popup-input popup-select"
+            value={selectedCategory}
+            onChange={event => setSelectedCategory(event.target.value)}
+            disabled={loading || categories.length === 0}
+          >
+            {categories.map(category => (
+              <option key={category.id} value={category.id}>{category.name}</option>
+            ))}
+          </select>
+          <button
+            type="button"
+            className="popup-btn popup-btn-icon"
+            aria-label="新建分类"
+            title="新建分类"
+            onClick={() => setIsAddingCategory(true)}
+          >
+            ＋
+          </button>
+        </div>
+      )}
 
-      <Button type="primary" block onClick={handleSave} disabled={isAddingCategory}>
-        保存
-      </Button>
+      <button
+        type="button"
+        className="popup-btn popup-btn-primary popup-btn-block"
+        onClick={() => { void handleSave() }}
+        disabled={isAddingCategory || loading || saving}
+      >
+        {saving ? '保存中…' : '保存'}
+      </button>
     </div>
   )
 }
