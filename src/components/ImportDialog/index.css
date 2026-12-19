@@ -1,0 +1,76 @@
+.import-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.import-file-line {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  word-break: break-all;
+}
+
+.import-file-line strong {
+  color: var(--text);
+  font-size: 14px;
+}
+
+.import-radio-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.import-mode-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.import-mode-card.active {
+  border-color: var(--accent);
+  background: rgba(var(--accent-rgb), 0.06);
+}
+
+.import-mode-card .ant-radio-wrapper {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.import-mode-hint {
+  padding-left: 24px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-tertiary);
+}
+
+.import-preview {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--surface-muted);
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--text);
+}
+
+.import-preview-title {
+  font-weight: 500;
+  margin-bottom: 2px;
+}
+
+.import-preview ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.import-preview p {
+  margin: 0;
+}

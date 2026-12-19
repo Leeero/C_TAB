@@ -1,26 +1,43 @@
-.link-card {
-  background: transparent;
-  border-radius: 12px;
-  transition: all 0.2s ease;
-  overflow: hidden;
-  cursor: pointer;
+.link-card-wrap {
+  position: relative;
+  min-width: 0;
   animation: fadeIn 0.3s ease-out;
-  width: 100px;
-  height: 100px;
+}
+
+.link-card {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  min-height: 104px;
   display: flex;
   flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   padding: 12px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+  cursor: pointer;
+}
+
+.link-card:hover,
+.link-card:focus-within {
+  background: var(--surface-hover);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
 }
 
 .link-card.dragging {
-  opacity: 0.5;
-  transform: scale(0.95);
+  opacity: 0.45;
+  transform: scale(0.96);
 }
 
 .link-card.drag-over {
-  transform: scale(1.08);
-  box-shadow: 0 0 0 2px #1890ff;
-  border-radius: 12px;
+  box-shadow: 0 0 0 2px var(--accent);
 }
 
 .link-card.just-dropped {
@@ -28,29 +45,18 @@
 }
 
 @keyframes dropBounce {
-  0% {
-    transform: scale(1.1);
-    opacity: 0.8;
-  }
-  50% {
-    transform: scale(0.95);
-  }
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
+  0% { transform: scale(1.06); opacity: 0.8; }
+  50% { transform: scale(0.97); }
+  100% { transform: scale(1); opacity: 1; }
 }
 
 .link-content {
-  text-decoration: none;
-  color: inherit;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: 8px;
-  text-align: center;
-  height: 100%;
+  width: 100%;
+  min-width: 0;
 }
 
 .link-icon {
@@ -60,10 +66,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: white;
+  background: var(--icon-bg);
   border-radius: 12px;
-  transition: all 0.2s ease;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: var(--shadow-sm);
 }
 
 .favicon {
@@ -81,157 +87,277 @@
   font-size: 16px;
   font-weight: 600;
   color: #fff;
-  background: linear-gradient(135deg, #85a5ff, #1890ff);
+  background: linear-gradient(135deg, var(--accent-hover), var(--accent-active));
   border-radius: 6px;
   user-select: none;
 }
 
-.link-title {
-  font-size: 0.75rem;
+.link-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* 标题链接通过 ::after 覆盖整张卡片，标签与更多按钮靠 z-index 浮在其上 */
+.link-title-link {
+  font-size: 13px;
   font-weight: 500;
-  color: #1f1f1f;
+  color: var(--text);
   text-align: center;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.3;
+  max-width: 100%;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
-  max-width: 100%;
-  line-height: 1.3;
+  overflow: hidden;
+  word-break: break-word;
 }
 
-.link-card:hover {
-  transform: scale(1.05);
+.link-title-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-lg);
+}
+
+.link-title-link:focus-visible {
+  outline: none;
+}
+
+.link-title-link:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.link-url {
+  display: none;
+  font-size: 12px;
+  color: var(--text-tertiary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
 
 .link-card:hover .link-icon {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--shadow-md);
 }
 
-/* 深色模式支持 */
-@media (prefers-color-scheme: dark) {
-  .link-icon {
-    background: rgba(255, 255, 255, 0.1);
-  }
-
-  .favicon-letter {
-    background: linear-gradient(135deg, #364fc7, #4c6ef5);
-  }
-
-  .link-title {
-    color: rgba(255, 255, 255, 0.85);
-  }
-
-  .link-card:hover .link-icon {
-    background: rgba(255, 255, 255, 0.15);
-  }
-} 
-
-/* 添加链接卡片样式 */
-.add-link-card {
-  background: transparent;
-  transition: all 0.2s ease;
-}
-
-.add-link-card .link-icon {
-  background: rgba(0, 0, 0, 0.02);
-  box-shadow: none;
-}
-
-.add-link-card:hover .link-icon {
-  background: #e6f4ff;
-  transform: translateY(-2px);
-}
-
-
-/* 深色模式支持 */
-@media (prefers-color-scheme: dark) {
-  .add-link-card {
-    border-color: rgba(255, 255, 255, 0.08);
-  }
-
-  .add-link-card .link-icon {
-    background: rgba(255, 255, 255, 0.04);
-  }
-
-  .add-link-card:hover {
-    border-color: #1890ff;
-    background: rgba(24, 144, 255, 0.1);
-  }
-
-  .add-link-card:hover .link-icon {
-    background: rgba(24, 144, 255, 0.15);
-  }
-
-  .add-link-card .link-title {
-    color: rgba(255, 255, 255, 0.45);
-  }
-} 
-
-/* 响应式调整 */
-@media (min-width: 640px) {
-  .link-card {
-    width: 120px;
-    height: 120px;
-  }
-
-  .link-icon {
-    width: 56px;
-    height: 56px;
-  }
-
-  .favicon {
-    width: 32px;
-    height: 32px;
-  }
-
-  .link-title {
-    font-size: 0.8125rem;
-  }
-}
-
-@media (min-width: 1024px) {
-  .link-card {
-    width: 140px;
-    height: 140px;
-  }
-} 
-/* ── 标签药丸 ────────────────────────────────────── */
+/* 标签药丸（可点击筛选） */
 .link-tags {
+  position: relative;
+  z-index: 2;
   display: flex;
   gap: 3px;
   justify-content: center;
-  flex-wrap: wrap;
-  margin-top: 2px;
+  flex-wrap: nowrap;
+  max-width: 100%;
+  overflow: hidden;
 }
 
 .link-tag {
   font-size: 9px;
   padding: 1px 5px;
+  border: none;
   border-radius: 6px;
-  background: rgba(24, 144, 255, 0.1);
-  color: #1890ff;
+  background: rgba(var(--accent-rgb), 0.1);
+  color: var(--accent);
   line-height: 1.4;
   white-space: nowrap;
   max-width: 60px;
   overflow: hidden;
   text-overflow: ellipsis;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.link-tag:hover,
+.link-tag:focus-visible {
+  background: rgba(var(--accent-rgb), 0.22);
 }
 
 .link-tag-more {
-  background: rgba(0, 0, 0, 0.04);
-  color: #8c8c8c;
+  background: var(--surface-muted);
+  color: var(--text-tertiary);
+  cursor: default;
 }
 
-@media (prefers-color-scheme: dark) {
-  .link-tag {
-    background: rgba(24, 144, 255, 0.15);
-    color: #40a9ff;
-  }
+/* 可见的“更多操作”按钮：hover / 键盘聚焦时出现 */
+.link-more-btn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 3;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-solid);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 15px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease, color 0.15s ease;
+  cursor: pointer;
+}
 
-  .link-tag-more {
-    background: rgba(255, 255, 255, 0.06);
-    color: rgba(255, 255, 255, 0.45);
+.link-card-wrap:hover .link-more-btn,
+.link-card-wrap:focus-within .link-more-btn,
+.link-more-btn:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.link-more-btn:hover,
+.link-more-btn:focus-visible {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.link-health-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--danger);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  box-shadow: 0 1px 4px rgba(var(--danger-rgb), 0.5);
+  pointer-events: none;
+}
+
+.link-hotkey-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+  pointer-events: none;
+}
+
+/* ── 密度：紧凑 ─────────────────────────────────── */
+[data-density='compact'] .link-card {
+  min-height: 84px;
+  padding: 8px;
+  gap: 4px;
+}
+
+[data-density='compact'] .link-content {
+  gap: 5px;
+}
+
+[data-density='compact'] .link-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+
+[data-density='compact'] .favicon,
+[data-density='compact'] .favicon-letter {
+  width: 22px;
+  height: 22px;
+  font-size: 13px;
+}
+
+[data-density='compact'] .link-title-link {
+  font-size: 12px;
+  -webkit-line-clamp: 1;
+}
+
+[data-density='compact'] .link-tags {
+  display: none;
+}
+
+/* ── 密度：列表 ─────────────────────────────────── */
+[data-density='list'] .link-card {
+  aspect-ratio: auto;
+  min-height: 52px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 8px 40px 8px 12px;
+  border-radius: var(--radius-md);
+}
+
+[data-density='list'] .link-content {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+
+[data-density='list'] .link-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+
+[data-density='list'] .favicon,
+[data-density='list'] .favicon-letter {
+  width: 20px;
+  height: 20px;
+  font-size: 12px;
+}
+
+[data-density='list'] .link-body {
+  align-items: flex-start;
+  flex: 1;
+  min-width: 0;
+}
+
+[data-density='list'] .link-title-link {
+  text-align: left;
+  -webkit-line-clamp: 1;
+  font-size: 14px;
+}
+
+[data-density='list'] .link-url {
+  display: block;
+}
+
+[data-density='list'] .link-title-link::after {
+  border-radius: var(--radius-md);
+}
+
+[data-density='list'] .link-tags {
+  flex-shrink: 0;
+}
+
+[data-density='list'] .link-tag {
+  font-size: 11px;
+  max-width: 96px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link-card-wrap,
+  .link-card,
+  .link-card.just-dropped {
+    animation: none;
+    transition: none;
   }
 }

@@ -1,6 +1,5 @@
-import React, { useState, useEffect } from 'react'
+import React from 'react'
 import ReactDOM from 'react-dom/client'
-import { ConfigProvider, theme } from 'antd'
 import 'antd/dist/reset.css'
 import './styles/reset.css'
 import './styles/variables.css'
@@ -9,37 +8,18 @@ import './styles/global.css'
 import './styles/theme.css'
 import './App.css'
 import App from './App'
+import { refreshDb } from './shared/db/client'
+import { applyTheme, DEFAULT_ACCENT } from './utils/theme'
 
-// eslint-disable-next-line react-refresh/only-export-components
-function ThemedApp() {
-  const [isDark, setIsDark] = useState(
-    window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false
-  )
-
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-color-scheme: dark)')
-    const handler = (e: MediaQueryListEvent) => setIsDark(e.matches)
-    mq.addEventListener('change', handler)
-    return () => mq.removeEventListener('change', handler)
-  }, [])
-
-  return (
-    <ConfigProvider
-      theme={{
-        algorithm: isDark ? theme.darkAlgorithm : theme.defaultAlgorithm,
-        token: {
-          colorPrimary: '#1890ff',
-          borderRadius: 8,
-        },
-      }}
-    >
+// 先取一次数据库快照并应用主题，避免首屏闪烁
+async function bootstrap(): Promise<void> {
+  const db = await refreshDb()
+  applyTheme(db?.settings.theme ?? 'system', db?.settings.accent ?? DEFAULT_ACCENT)
+  ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
+    <React.StrictMode>
       <App />
-    </ConfigProvider>
+    </React.StrictMode>
   )
 }
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
-    <ThemedApp />
-  </React.StrictMode>,
-)
+void bootstrap()

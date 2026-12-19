@@ -1,0 +1,17 @@
+.tag-input-wrapper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  padding: 2px 0;
+}
+
+.tag-input-wrapper .ant-tag {
+  border-radius: 6px;
+  font-size: 12px;
+  margin: 0;
+}
+
+.tag-input-field {
+  width: 130px;
+}

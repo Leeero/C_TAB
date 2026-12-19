@@ -6,11 +6,11 @@
 
 body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
-    'Noto Sans', sans-serif;
+    'Noto Sans', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background: var(--background-color);
-  color: var(--text-color);
+  background: var(--bg);
+  color: var(--text);
 }
 
 a {
@@ -24,4 +24,4 @@ button {
   cursor: pointer;
   font: inherit;
   color: inherit;
-} 
+}

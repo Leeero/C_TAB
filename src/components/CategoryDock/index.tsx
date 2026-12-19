@@ -1,110 +1,104 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
+import type { DragEvent, FC } from 'react'
 import { Dropdown } from 'antd'
-import { PlusOutlined, SettingOutlined, SaveOutlined } from '@ant-design/icons'
-import { Category } from '../../types'
+import type { MenuProps } from 'antd'
+import { PlusOutlined } from '@ant-design/icons'
+import type { Category } from '../../types'
 import { renderIcon } from '../../utils/iconUtils'
 import './index.css'
 
 interface CategoryDockProps {
   categories: Category[]
-  selectedCategoryId: string
+  activeCategoryId: string
   onSelectCategory: (id: string) => void
   onAddCategory: () => void
-  onOpenSettings: () => void
-  onOpenSessions?: () => void
-  getCategoryMenuItems: (category: Category) => Array<{key: string; label: string; icon?: React.ReactNode; danger?: boolean; onClick?: () => void}>
+  getCategoryMenuItems: (category: Category) => MenuProps['items']
   onDropLinkToCategory?: (linkId: string, targetCategoryId: string) => void
 }
 
-const CategoryDock: React.FC<CategoryDockProps> = ({
+/**
+ * 左侧竖排导航（≥1025px 固定在视口左边缘）；窄屏自动变成顶部横向可滚动 chips。
+ * 总览模式下 activeCategoryId 跟随滚动位置（scroll-spy）。
+ */
+const CategoryDock: FC<CategoryDockProps> = ({
   categories,
-  selectedCategoryId,
+  activeCategoryId,
   onSelectCategory,
   onAddCategory,
-  onOpenSettings,
-  onOpenSessions,
   getCategoryMenuItems,
   onDropLinkToCategory,
 }) => {
   const [dragOverCategoryId, setDragOverCategoryId] = useState<string | null>(null)
 
-  const handleCategoryDragOver = (e: React.DragEvent, categoryId: string) => {
+  const handleCategoryDragOver = (event: DragEvent<HTMLButtonElement>, categoryId: string) => {
     if (!onDropLinkToCategory) return
-    e.preventDefault()
-    e.dataTransfer.dropEffect = 'move'
+    event.preventDefault()
+    event.dataTransfer.dropEffect = 'move'
     setDragOverCategoryId(categoryId)
   }
 
-  const handleCategoryDragLeave = () => {
-    setDragOverCategoryId(null)
-  }
-
-  const handleCategoryDrop = (e: React.DragEvent, categoryId: string) => {
+  const handleCategoryDrop = (event: DragEvent<HTMLButtonElement>, categoryId: string) => {
     if (!onDropLinkToCategory) return
-    e.preventDefault()
-    const linkId = e.dataTransfer.getData('text/plain')
-    if (linkId) {
-      onDropLinkToCategory(linkId, categoryId)
-    }
+    event.preventDefault()
+    const linkId = event.dataTransfer.getData('text/plain')
     setDragOverCategoryId(null)
+    if (linkId) onDropLinkToCategory(linkId, categoryId)
   }
 
   return (
-    <div className="category-dock">
+    <nav className="category-dock" aria-label="分类导航">
       <div className="category-dock-content">
         <div className="category-list">
           {categories.map(category => {
             const menuItems = getCategoryMenuItems(category)
             const isDragOver = dragOverCategoryId === category.id
-            const content = (
+            const active = activeCategoryId === category.id
+            const button = (
               <button
-                className={`category-item ${selectedCategoryId === category.id ? 'active' : ''} ${isDragOver ? 'drag-over' : ''}`}
+                type="button"
+                className={`category-item ${active ? 'active' : ''} ${isDragOver ? 'drag-over' : ''}`}
                 onClick={() => onSelectCategory(category.id)}
                 title={category.name}
-                onDragOver={(e) => handleCategoryDragOver(e, category.id)}
-                onDragLeave={handleCategoryDragLeave}
-                onDrop={(e) => handleCategoryDrop(e, category.id)}
+                aria-current={active ? 'true' : undefined}
+                onDragOver={event => handleCategoryDragOver(event, category.id)}
+                onDragLeave={() => setDragOverCategoryId(null)}
+                onDrop={event => handleCategoryDrop(event, category.id)}
               >
-                <div
+                <span
                   className="category-icon"
                   style={category.color ? {
                     background: category.color,
-                    boxShadow: `0 2px 8px ${category.color}40`
+                    boxShadow: `0 2px 8px ${category.color}40`,
                   } : undefined}
                 >
                   {renderIcon(category.icon)}
-                </div>
-                <div className="category-name">{category.name}</div>
+                </span>
+                <span className="category-name">{category.name}</span>
               </button>
             )
 
-            return menuItems.length > 0 ? (
-              <Dropdown
-                key={category.id}
-                menu={{ items: menuItems }}
-                trigger={['contextMenu']}
-                placement="rightTop"
-              >
-                {content}
+            return menuItems && menuItems.length > 0 ? (
+              <Dropdown key={category.id} menu={{ items: menuItems }} trigger={['contextMenu']} placement="bottomLeft">
+                {button}
               </Dropdown>
             ) : (
-              <div key={category.id}>{content}</div>
+              <div key={category.id}>{button}</div>
             )
           })}
         </div>
-        {onOpenSessions && (
-          <button className="sessions-btn" onClick={onOpenSessions} title="标签页会话">
-            <SaveOutlined />
-          </button>
-        )}
-        <button className="settings-btn" onClick={onOpenSettings}>
-          <SettingOutlined />
-        </button>
-        <button className="add-category-btn" onClick={onAddCategory}>
+
+        <button
+          type="button"
+          className="dock-action-btn add-category-btn"
+          onClick={onAddCategory}
+          title="新建分类"
+          aria-label="新建分类"
+        >
           <PlusOutlined />
+          <span className="dock-action-label">分类</span>
         </button>
       </div>
-    </div>
+    </nav>
   )
 }
 

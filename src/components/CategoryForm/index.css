@@ -14,12 +14,5 @@
 
 .ant-form-item-label > label {
   font-size: 14px;
-  color: #1f1f1f;
+  color: var(--text);
 }
-
-/* 深色模式支持 */
-@media (prefers-color-scheme: dark) {
-  .ant-form-item-label > label {
-    color: rgba(255, 255, 255, 0.85);
-  }
-} 

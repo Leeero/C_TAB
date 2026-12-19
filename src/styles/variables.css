@@ -1,62 +1,83 @@
+/*
+ * 设计 token：颜色 / 圆角 / 阴影 / 模糊。
+ * 强调色（--accent*）由 JS 根据 settings.accent 写到 <html> 上；
+ * 主题由 <html data-theme="light|dark"> 决定（跟随系统时由 JS 解析）。
+ */
 :root {
-  /* Colors */
-  --primary-color: #1890ff;
-  --primary-color-hover: #40a9ff;
-  --primary-color-active: #096dd9;
-  --text-color: #1f1f1f;
-  --text-color-secondary: #8c8c8c;
-  --border-color: rgba(0, 0, 0, 0.06);
-  --background-color: #f0f2f5;
-  --component-background: #fff;
-  
-  /* Layout */
-  --header-height: 64px;
-  --sidebar-width: 80px;
-  --content-max-width: 1200px;
-  --dock-height: 68px;
-  
-  /* Spacing */
+  /* accent（JS 覆盖） */
+  --accent: #1890ff;
+  --accent-rgb: 24, 144, 255;
+  --accent-hover: #40a9ff;
+  --accent-active: #096dd9;
+
+  /* surfaces */
+  --bg: #f0f2f5;
+  --surface: rgba(255, 255, 255, 0.86);
+  --surface-solid: #ffffff;
+  --surface-hover: rgba(255, 255, 255, 0.96);
+  --surface-muted: rgba(0, 0, 0, 0.04);
+  --icon-bg: rgba(255, 255, 255, 0.9);
+  --border: rgba(0, 0, 0, 0.08);
+  --border-strong: rgba(0, 0, 0, 0.16);
+  --scrollbar-thumb: rgba(0, 0, 0, 0.2);
+
+  /* text */
+  --text: #1f1f1f;
+  --text-secondary: #595959;
+  --text-tertiary: #8c8c8c;
+
+  /* status */
+  --danger: #ff4d4f;
+  --danger-rgb: 255, 77, 79;
+  --warning: #faad14;
+
+  /* shape & depth */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.12);
+  --glass-blur: 16px;
+
+  /* legacy aliases（旧组件仍在引用） */
+  --text-color: var(--text);
+  --text-color-secondary: var(--text-secondary);
+  --border-color: var(--border);
+  --background-color: var(--bg);
+  --component-background: var(--surface-solid);
+  --primary-color: var(--accent);
+  --primary-color-hover: var(--accent-hover);
+  --primary-color-active: var(--accent-active);
+  --border-radius-sm: var(--radius-sm);
+  --border-radius-md: var(--radius-md);
+  --border-radius-lg: var(--radius-lg);
+  --border-radius-xl: var(--radius-xl);
   --spacing-xs: 4px;
   --spacing-sm: 8px;
   --spacing-md: 16px;
   --spacing-lg: 24px;
   --spacing-xl: 32px;
-  
-  /* Shadows */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.1);
-  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.15);
-  --shadow-lg: 0 2px 20px rgba(0, 0, 0, 0.15);
-  
-  /* Border Radius */
-  --border-radius-sm: 4px;
-  --border-radius-md: 8px;
-  --border-radius-lg: 12px;
-  --border-radius-xl: 16px;
-  
-  /* Z-index */
-  --z-base: 1;
-  --z-dock: 1000;
-  --z-dropdown: 1050;
-  --z-modal: 1100;
 }
 
-/* Dark theme variables */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text-color: rgba(255, 255, 255, 0.85);
-    --text-color-secondary: rgba(255, 255, 255, 0.45);
-    --border-color: rgba(255, 255, 255, 0.1);
-    --background-color: #141414;
-    --component-background: rgba(0, 0, 0, 0.85);
-  }
-}
+:root[data-theme='dark'] {
+  --bg: #141414;
+  --surface: rgba(30, 30, 30, 0.86);
+  --surface-solid: #1f1f1f;
+  --surface-hover: rgba(48, 48, 48, 0.95);
+  --surface-muted: rgba(255, 255, 255, 0.06);
+  --icon-bg: rgba(255, 255, 255, 0.1);
+  --border: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.2);
+  --scrollbar-thumb: rgba(255, 255, 255, 0.2);
 
-/* Mobile variables */
-@media (max-width: 768px) {
-  :root {
-    --spacing-lg: 16px;
-    --spacing-md: 12px;
-    --spacing-sm: 8px;
-    --spacing-xs: 4px;
-  }
-} 
+  --text: rgba(255, 255, 255, 0.88);
+  --text-secondary: rgba(255, 255, 255, 0.62);
+  --text-tertiary: rgba(255, 255, 255, 0.45);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.5);
+}

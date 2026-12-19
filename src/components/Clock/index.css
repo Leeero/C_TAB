@@ -1,0 +1,25 @@
+.app-clock {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  color: var(--text);
+  user-select: none;
+}
+
+.app-clock-time {
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.app-clock-date {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 1024px) {
+  .app-clock-time {
+    font-size: 20px;
+  }
+}
