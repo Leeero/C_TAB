@@ -1,124 +1,141 @@
-# C_TAB - 新标签页管理器
+# C_TAB
 
-C_TAB 是一个 Chrome 扩展程序，提供美观且功能丰富的新标签页管理体验。它支持分类管理、快速搜索、自定义背景等功能，帮助用户更好地组织和访问常用网站。
+一个 Chrome Manifest V3 新标签页扩展：把常用链接按分类整理成卡片网格，支持命令面板搜索、标签页会话、自定义背景与书签同步。数据只存在本机。
 
-## 主要功能
+## 功能
 
-### 1. 分类管理
-- 支持创建多个分类并自定义图标和颜色
-- 首页分类默认固定
-- 支持分类重命名和删除
-- 左侧 Dock 栏分类导航
+### 布局
+- **总览模式（默认）**：一页展示所有分类分区，左侧分类栏随滚动高亮（scroll-spy），点击分类滚动定位；分区可折叠，折叠状态会被记住。
+- **专注模式**：只显示选中的分类（右上角一键切换，或在设置 → 外观里切换）。
+- **三档密度**：紧凑 / 标准 / 列表（列表模式显示标题 + 域名）。
+- **响应式**：≥1025px 分类栏固定在视口左边缘；≤1024px 自动变成顶部横向可滚动 chips。
+- **可选时钟**：搜索框左侧显示时间与日期（默认关闭）。
 
-### 2. 链接管理
-- 网格布局展示链接卡片
-- 自动获取网站图标
-- **支持拖拽排序，自定义链接顺序**
-- 支持固定到底部快速访问栏
-- 支持编辑和删除链接
-- 可选择在新标签页或当前页面打开链接
+### 链接与分类
+- 分类支持图标、颜色、重命名、删除；链接卡片支持拖拽排序、跨分区/拖到分类上移动、固定到底栏、备注与标签。
+- **内联新增 / 快速编辑**：点击“添加链接”原位展开表单（留空标题自动使用域名）；双击卡片或菜单“快速编辑”原位改标题和地址，“编辑全部字段…”打开完整弹窗。
+- **标签可点击**：点击卡片上的标签即按 `tag:xxx` 过滤。
+- **回收站**：删除的链接和分类进入回收站保留 30 天，可恢复 / 永久删除 / 清空；删除后 6 秒内也有“撤销”。
+- **最近使用**：总览模式顶部显示最近打开过的链接（本地点击计数，不联网）。
 
-### 3. 搜索功能
-- 支持 Google、百度、Bing 搜索引擎
-- 可设置默认搜索引擎
-- 搜索框自动聚焦
+### 搜索 / 命令面板
+- 输入即匹配本地链接（标题 > 标签 > URL > 备注，关键词高亮）；结果里显示所属分类。
+- 直接回车：用当前引擎搜索网页；输入看起来像网址时直接打开。
+- `↑/↓` 或 `Tab` 选中条目后回车执行；`⌘/Ctrl+Enter` 后台打开；`Esc` 收起。
+- 空查询时点击搜索框（或按 `⌘K` / `Ctrl+K` / `/`）展开面板，显示“最近使用”和“操作”（新建链接、新建分类、会话、设置、回收站、切换模式/主题、检测、导入导出）。
+- 引擎切换：点击搜索框右侧引擎名、`Shift+Tab` 轮换，或 `!g` `!b` `!bd` `!gh` `!yt` 前缀。
+- 粘贴网址时额外给出“打开”和“保存到 C_TAB”。
 
-### 4. 个性化设置
-- 支持纯色背景
-- 支持必应每日壁纸
-- 深色模式自适应
-- 响应式布局设计
+### 外观
+- 主题：跟随系统 / 浅色 / 深色；7 个强调色预设。
+- 背景：纯色（预设 + 自定义取色）或上传背景图（裁剪 + 暗度 / 模糊 / 不透明度），图片以 Blob 存 IndexedDB。
+- 所有颜色、圆角、阴影走 CSS token（`src/styles/variables.css`），主题由 `<html data-theme>` 驱动。
 
-### 5. 数据管理
-- 支持数据导入导出
-- 本地数据自动同步
-- 支持从其他标签页管理器导入数据
+### 标签页会话
+- 保存当前窗口的网页标签页（含固定状态与标签组），在新窗口中恢复。
 
-## 开发指南
+### 其他
+- **标签组打开**：把某个分类的全部链接一次性打开并按分类颜色归入同一 Chrome 标签组（可选权限 `tabGroups`）。
+- **书签同步**：从 Chrome 书签栏导入（文件夹 → 分类，去重）；幂等导出到 `C_TAB Bookmarks`（可选权限 `bookmarks`）。
+- **链接可达性检测**：手动触发、4 并发、24 小时内跳过已检测项；不可达链接卡片左上角显示红色标记，可切换“仅显示不可达”。
+- **数据导入导出**：v3 JSON 备份包含分类、链接、标签、引擎、会话、设置和背景图；导入前可选择覆盖 / 追加 / 合并并预览影响，取消不会写入任何数据。
+- **快速保存**：工具栏图标弹窗、页面/链接右键菜单“保存到 C_TAB”、快捷键 `Alt+Shift+D`。
 
-### 环境要求
-- Node.js >= 18
-- npm >= 8
+### 键盘
+| 操作 | 快捷键 |
+|---|---|
+| 聚焦搜索 / 打开命令面板 | `⌘K` / `Ctrl+K` / `/` |
+| 打开当前分区前 9 个链接 | `Alt+1…9`（按住 Alt 显示角标） |
+| 在卡片间移动焦点 | 方向键 |
+| 打开 C_TAB 并搜索 | `Alt+Shift+S` |
+| 收藏当前页面 | `Alt+Shift+D` |
 
-### 安装依赖
-```bash
-npm install
+全局快捷键可在 `chrome://extensions/shortcuts` 修改。
+
+## 架构
+
+```
+newtab / popup ──(chrome.runtime 消息)──▶ background service worker（唯一写入者）
+                                                │ 串行队列 + 纯函数 applyCmd
+                                                ▼
+                                   chrome.storage.local['ctab:db']（权威数据）
+                                                │ db/changed 广播（rev）
+                                                ▼
+                                  useSyncExternalStore → React 页面刷新
+背景图 Blob：IndexedDB（ctab-wallpaper）
 ```
 
-### 开发命令
+- **单一数据源**：所有数据在一个带 `schemaVersion` 与 `rev` 的 `DbV3` 对象中，存 `chrome.storage.local`；不使用 `storage.sync`。
+- **单一写入者**：页面不直接写 storage，只通过 `db/dispatch` 提交命令（`link/add`、`link/move`、`link/use`、`category/remove`、`trash/restore`、`settings/update`、`session/save` …），由 background 的串行队列执行纯函数 `applyCmd` 并持久化，再广播新的 `rev`。
+- **跨页面同步**：任意页面修改后，background 广播 `db/changed`，所有打开的 newtab/popup 自动拉取新快照。
+- **旧数据自动迁移**：首次启动若本地没有 `ctab:db`，会从旧版的 `storage.sync` 分块和 `storage.local`（会话、背景图 data URL → IndexedDB）迁移一次。
+- **最小权限**：常驻仅 `storage` / `tabs` / `activeTab` / `contextMenus` / `favicon`；`bookmarks`、`tabGroups` 为可选权限，在用户点击相关功能时申请。
+- **不注入 content script**：右键菜单/快捷键的保存交互统一打开扩展自己的 popup（旧版 Chrome 走独立小窗口兜底）。
+- **favicon 隐私**：使用 Chrome 内置 `_favicon` 接口，不再把域名发给第三方。
+
+## 开发
+
+环境要求：Node.js >= 18（CI 使用 Node 18）。
+
 ```bash
-# 开发模式
-npm run dev:extension
-
-# 测试构建
-npm run test:build
-
-# 生产构建
-npm run build:extension
-
-# 打包 ZIP
-npm run build:zip
+npm ci                   # 安装依赖
+npm run dev:extension    # vite build --watch，输出到 dist/
+npm run typecheck        # tsc -b（项目引用类型检查）
+npm run lint             # ESLint
+npm test                 # Vitest：8 个测试文件 / 83 个用例
+npm run build:extension  # typecheck + vite build（自动复制 public/）
+npm run test:build       # 构建并打成 c-tab.zip
 ```
 
-### 目录结构
+安装到 Chrome：`chrome://extensions` → 开启开发者模式 → “加载已解压的扩展程序” → 选择 `dist/`。
+
+> `npm run build` 使用项目引用（`tsconfig.json` 的 `references`），必须用 `tsc -b` 才能检查类型；单独的 `tsc` 是空操作。
+
+## 目录结构
+
 ```
 src/
-├── components/        # 组件目录
-├── utils/            # 工具函数
-├── types/            # TypeScript 类型定义
-├── styles/           # 全局样式
-├── config/           # 配置文件
-├── background/       # 后台脚本
-├── content/          # 内容脚本
-└── popup/            # 弹出窗口
+├─ App.tsx                  # 新标签页装配：布局、分区、弹窗状态、事件编排
+├─ main.tsx                 # newtab 入口（先取快照并应用主题，避免闪烁）
+├─ background/background.ts # 唯一写入者 + 消息路由 + 右键/快捷键
+├─ popup/                   # 原生控件实现的轻量保存弹窗（不依赖 antd）
+├─ shared/db/               # schema / applyCmd（纯函数）/ import / legacy 迁移 / 页面客户端
+├─ shared/wallpaper/idb.ts  # 背景图 Blob 存取（IndexedDB）
+├─ components/
+│  ├─ AppHeader/            # 时钟 + 搜索 + 操作
+│  ├─ SearchBox/            # 搜索框 / 命令面板
+│  ├─ CategoryDock/         # 分类导航（固定左栏 / 顶部 chips）
+│  ├─ LinkSection/          # 分类分区（折叠、拖拽放置、内联新增）
+│  ├─ LinkCard/             # 链接卡片（三种密度、标签、角标）
+│  ├─ InlineLinkForm/       # 网格内联表单
+│  ├─ SettingsDrawer/       # 标签页式设置 + 回收站
+│  ├─ SessionManager/ BackgroundEditor/ ImportDialog/ EmptyBoard/ Clock/ …
+├─ hooks/                   # useWallpaper（Blob → objectURL）、useSystemDark
+├─ utils/                   # 搜索解析与排序、书签、会话、标签组、健康检测、favicon、权限、主题 token、图标映射
+├─ config/searchEngines.ts  # 内置引擎、bang 快捷前缀、URL 生成
+├─ styles/                  # reset / variables（设计 token）/ global / theme / animations
+└─ test/                    # 单元、组件与 App 集成测试
+public/
+├─ manifest.json            # MV3 清单（唯一来源）
+└─ icons/                   # 扩展图标 + bing.svg
 ```
 
-## 发布流程
+## 测试
 
-1. 更新版本号
-```bash
-# 更新 manifest.json 和 package.json 中的版本号
-git tag v1.0.0
-git push origin v1.0.0
-```
+`src/test/` 共 8 个测试文件、83 个用例：
 
-2. 测试构建
-```bash
-npm run test:build
-```
+- `db.test.ts`：URL 规范化、数据清洗、`applyCmd`（增删改移/排序/恢复/设置/会话）、回收站、使用计数、新字段默认值。
+- `import.test.ts`：v3 与旧版导出解析、非法链接丢弃、追加/合并/覆盖语义、回收站不被改动、预览统计一致。
+- `search.test.ts`：`!bang` / `tag:` 解析、网址识别、本地匹配排序、最近/常用、高亮切片。
+- `searchEngines.test.ts`：引擎 URL 生成、bang 覆盖与回退、编码。
+- `theme.test.ts`：强调色 token 推导、主题写入 `<html>`。
+- `ui.test.tsx`：命令面板键盘行为（回车 / 输入法 / 方向键 / Esc / bang / 网址 / 操作项）；导入弹窗取消不触发导入。
+- `app.test.tsx`：App 集成（总览/专注渲染、内联新增、标签筛选、删除撤销、Alt+数字快捷键），用内存版 background 消息驱动。
+- `iconUtils.test.ts`：图标关键词映射。
 
-3. 检查清单
-- 参考 `scripts/release-checklist.md`
-- 确保所有功能正常工作
-- 检查深色模式显示
+## 版本与发布
 
-4. 创建发布
-- GitHub Actions 会自动构建和发布
-- 生成 ZIP 文件供用户下载
-
-## 安装方法
-
-### 开发版本安装
-1. 克隆仓库并安装依赖
-2. 运行 `npm run build:extension`
-3. 打开 Chrome 扩展管理页面
-4. 开启开发者模式
-5. 加载 `dist` 目录
-
-### 发布版本安装
-1. 从 [Releases](https://github.com/你的用户名/c-tab/releases) 下载最新版本
-2. 解压 ZIP 文件
-3. 在 Chrome 扩展管理页面加载解压目录
-
-## 贡献指南
-
-1. Fork 项目
-2. 创建功能分支
-3. 提交更改
-4. 发起 Pull Request
-
-## 许可证
-
-MIT License
-
-
+- `package.json`、`public/manifest.json` 版本保持同步（当前 3.0.0）。
+- `.github/workflows/ci.yml`：`npm ci` → `typecheck` → `lint` → `test` → `build:extension`。
+- `.github/workflows/release.yml`：使用 `npm ci`，tag 推送时构建并发布 `c-tab.zip`。
+- `c-tab.zip`、`dist/` 不进版本库。
