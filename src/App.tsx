@@ -5,17 +5,8 @@
  */
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, ChangeEvent, DragEvent, KeyboardEvent as ReactKeyboardEvent } from 'react'
-import { ConfigProvider, Form, Input, Modal, Select, message, theme as antdTheme } from 'antd'
-import type { MenuProps } from 'antd'
-import {
-  AppstoreOutlined,
-  DeleteOutlined,
-  EditOutlined,
-  HistoryOutlined,
-  StarFilled,
-  StarOutlined,
-  UndoOutlined,
-} from '@ant-design/icons'
+import { Button, Dialog, FeedbackProvider, Field, Icon, Input, Select, Textarea, useConfirm, useToast } from './ui'
+import type { MenuItem } from './ui'
 import AppHeader from './components/AppHeader'
 import SearchBox from './components/SearchBox'
 import type { PaletteAction } from './components/SearchBox'
@@ -31,7 +22,7 @@ import TagInput from './components/TagInput'
 import EmptyBoard from './components/EmptyBoard'
 import ErrorBoundary from './components/ErrorBoundary'
 import type { SettingsTab } from './components/SettingsDrawer'
-import type { Category, DbV3, ImportMode, SavedLink } from './types'
+import type { Category, ContentWidth, DbV3, ImportMode, SavedLink } from './types'
 import { getSearchUrl } from './config/searchEngines'
 import {
   exportAll, getDbSnapshot, importDb, mutate, refreshDb, removeWallpaper, saveWallpaper, useDb,
@@ -45,9 +36,8 @@ import type { HealthMap } from './utils/linkHealth'
 import { openCategoryAsTabGroup } from './utils/tabGroups'
 import { ensurePermission } from './utils/permissions'
 import { parseQuery, recentLinks } from './utils/search'
-import { applyTheme, DEFAULT_ACCENT } from './utils/theme'
+import { applyTheme } from './utils/theme'
 import { useWallpaper } from './hooks/useWallpaper'
-import { useSystemDark } from './hooks/useSystemDark'
 import './App.css'
 
 // 首次打开时才加载的重型面板，减少新标签页首屏 JS
@@ -64,20 +54,21 @@ interface ImportState {
   warnings: string[]
 }
 
-interface ToastState {
-  id: number
-  text: string
-  undo?: () => void
-}
-
 const MAX_ORDER = Number.MAX_SAFE_INTEGER
 
+/** 内容区最大宽度：全宽 / 1680 / 1440，由设置控制 */
+const CONTENT_MAX: Record<ContentWidth, string> = {
+  full: 'none',
+  wide: '1680px',
+  narrow: '1440px',
+}
+
 function AppInner() {
-  const [messageApi, contextHolder] = message.useMessage()
+  const toast = useToast()
+  const confirm = useConfirm()
   const notify = useCallback((type: 'success' | 'error', msg: string) => {
-    if (type === 'success') void messageApi.success(msg)
-    else void messageApi.error(msg)
-  }, [messageApi])
+    toast.show(msg, { duration: type === 'error' ? 5000 : 3000 })
+  }, [toast])
 
   /* ── 数据库快照与派生数据 ─────────────────────────── */
   const db = useDb()
@@ -95,12 +86,9 @@ function AppInner() {
   /* ── 页面 UI 状态 ─────────────────────────────────── */
   const [activeCategoryId, setActiveCategoryId] = useState('')
   const [searchText, setSearchText] = useState('')
-  const [focusSignal, setFocusSignal] = useState(0)
+  const [rovingKey, setRovingKey] = useState('')
   const [onlyBroken, setOnlyBroken] = useState(false)
   const [altHeld, setAltHeld] = useState(false)
-  const [form] = Form.useForm()
-  const [editForm] = Form.useForm()
-
   const [isCategoryModalOpen, setCategoryModalOpen] = useState(false)
   const [isRenameOpen, setRenameOpen] = useState(false)
   const [renamingCategory, setRenamingCategory] = useState<Category | null>(null)
@@ -128,8 +116,9 @@ function AppInner() {
   const importInputRef = useRef<HTMLInputElement>(null)
   const contentRef = useRef<HTMLElement>(null)
   const sectionRefs = useRef<Record<string, HTMLElement | null>>({})
-  const [toast, setToast] = useState<ToastState | null>(null)
-  const toastTimer = useRef<number | undefined>(undefined)
+  // 点击分类后的平滑滚动期间暂停 scroll-spy，避免高亮被滚动过程中的分区抢走
+  const spyPausedRef = useRef(false)
+  const spyPauseTimerRef = useRef<number | null>(null)
 
   const [draggingLinkId, setDraggingLinkId] = useState<string | null>(null)
   const [justDroppedLinkId, setJustDroppedLinkId] = useState<string | null>(null)
@@ -215,6 +204,17 @@ function AppInner() {
     () => links.filter(link => health[link.url]?.status === 'error').length,
     [links, health]
   )
+  const mainLinksFlat = useMemo(
+    () => visibleCategories.flatMap(category => sectionLinks[category.id] ?? []),
+    [visibleCategories, sectionLinks]
+  )
+  const mainRovingId = useMemo(() => {
+    if (rovingKey.startsWith('main:')) {
+      const id = rovingKey.slice(5)
+      if (mainLinksFlat.some(link => link.id === id)) return id
+    }
+    return mainLinksFlat[0]?.id ?? ''
+  }, [mainLinksFlat, rovingKey])
 
   /* ── 通用工具 ─────────────────────────────────────── */
   const run = useCallback(async (cmd: Cmd, failMessage = '操作失败'): Promise<DbV3 | null> => {
@@ -232,10 +232,12 @@ function AppInner() {
   }, [run])
 
   const showToast = useCallback((text: string, undo?: () => void) => {
-    if (toastTimer.current) window.clearTimeout(toastTimer.current)
-    setToast({ id: Date.now(), text, undo })
-    toastTimer.current = window.setTimeout(() => setToast(null), 6000)
-  }, [])
+    toast.show(text, {
+      actionLabel: undo ? '撤销' : undefined,
+      onAction: undo,
+      duration: 6000,
+    })
+  }, [toast])
 
   const isDuplicateUrl = useCallback((url: string, categoryId: string, excludeId?: string): boolean => {
     const key = urlKey(url)
@@ -262,17 +264,32 @@ function AppInner() {
   }, [db, activeCategoryId])
 
   useEffect(() => {
-    applyTheme(settings.theme, settings.accent)
-  }, [settings.theme, settings.accent])
+    applyTheme(
+      settings.theme,
+      settings.accent,
+      settings.background.kind === 'color' ? settings.background.color : undefined,
+    )
+  }, [settings.theme, settings.accent, settings.background.kind, settings.background.color])
 
-  useEffect(() => () => {
-    if (toastTimer.current) window.clearTimeout(toastTimer.current)
-  }, [])
+  /* 字号档位写到 <html>，由 CSS 的 --ui-scale 统一放大/缩小正文 */
+  useEffect(() => {
+    document.documentElement.dataset.uiScale = settings.uiScale
+  }, [settings.uiScale])
 
   const scrollToSection = useCallback((categoryId: string, block: ScrollLogicalPosition = 'start') => {
+    spyPausedRef.current = true
+    if (spyPauseTimerRef.current) window.clearTimeout(spyPauseTimerRef.current)
+    spyPauseTimerRef.current = window.setTimeout(() => {
+      spyPausedRef.current = false
+      spyPauseTimerRef.current = null
+    }, 1000)
     window.setTimeout(() => {
       sectionRefs.current[categoryId]?.scrollIntoView({ behavior: 'smooth', block })
     }, 0)
+  }, [])
+
+  useEffect(() => () => {
+    if (spyPauseTimerRef.current) window.clearTimeout(spyPauseTimerRef.current)
   }, [])
 
   // 从专注模式切回总览时，滚动到当前分类
@@ -291,12 +308,19 @@ function AppInner() {
     const onScroll = () => {
       window.cancelAnimationFrame(frame)
       frame = window.requestAnimationFrame(() => {
+        if (spyPausedRef.current) return
         const top = container.getBoundingClientRect().top
         let current = ''
         for (const category of visibleCategories) {
           const element = sectionRefs.current[category.id]
           if (!element) continue
           if (element.getBoundingClientRect().top - top <= 96) current = category.id
+        }
+        // 滚到底时最后几个分区永远够不到阈值：直接取最后一个实际渲染的分区
+        const atBottom = container.scrollTop + container.clientHeight >= container.scrollHeight - 2
+        if (atBottom) {
+          const last = [...visibleCategories].reverse().find(category => sectionRefs.current[category.id])
+          if (last) current = last.id
         }
         if (current) setActiveCategoryId(previous => (previous === current ? previous : current))
       })
@@ -327,11 +351,8 @@ function AppInner() {
         return
       }
       if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
-      const target = event.target as HTMLElement | null
-      if (target && (
-        target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' ||
-        target.tagName === 'SELECT' || target.isContentEditable
-      )) return
+      // 弹窗 / 抽屉打开时不响应全局数字热键
+      if (document.querySelector('.ui-overlay')) return
       const match = /^Digit([1-9])$/.exec(event.code)
       if (!match) return
       const link = hotkeyLinks[Number(match[1]) - 1]
@@ -381,11 +402,9 @@ function AppInner() {
       },
     }, '添加分类失败')
     if (result) {
-      form.resetFields()
       setCategoryModalOpen(false)
-      notify('success', '分类已添加')
     }
-  }, [form, notify, run])
+  }, [notify, run])
 
   const handleRenameCategory = useCallback(async (values: { name: string; icon: string; color?: string }) => {
     if (!renamingCategory) return
@@ -399,35 +418,25 @@ function AppInner() {
       patch: { name: values.name.trim(), icon: values.icon, color: values.color },
     }, '修改分类失败')
     if (result) {
-      editForm.resetFields()
       setRenameOpen(false)
       setRenamingCategory(null)
-      notify('success', '分类已更新')
     }
-  }, [editForm, notify, renamingCategory, run])
+  }, [notify, renamingCategory, run])
 
   const confirmDeleteCategory = useCallback((category: Category) => {
     if (category.isHome) return
     const count = links.filter(link => link.categoryId === category.id).length
-    Modal.confirm({
-      title: `删除分类“${category.name}”？`,
-      content: count > 0
-        ? `其中的 ${count} 个链接会一并移入回收站，30 天内可恢复。`
-        : '删除后可在 6 秒内撤销，或在回收站中恢复。',
-      okText: '删除',
-      okButtonProps: { danger: true },
-      cancelText: '取消',
-      onOk: async () => {
-        const result = await run({ type: 'category/remove', id: category.id, deleteLinks: true }, '删除分类失败')
-        if (!result) return
-        const entry = result.trash.find(item => item.kind === 'category' && item.category?.id === category.id)
-        showToast(`已删除分类“${category.name}”${count > 0 ? `及 ${count} 个链接` : ''}`, entry ? () => {
-          void run({ type: 'trash/restore', id: entry.id }, '撤销失败').then(restored => {
-            if (restored) notify('success', '已恢复分类与链接')
-          })
-        } : undefined)
-      },
-    })
+    void (async () => {
+      // 删除分类与删除链接保持一致：原地执行 + 可撤销 Toast，不再弹确认框
+      const result = await run({ type: 'category/remove', id: category.id, deleteLinks: true }, '删除分类失败')
+      if (!result) return
+      const entry = result.trash.find(item => item.kind === 'category' && item.category?.id === category.id)
+      showToast(`已删除分类“${category.name}”${count > 0 ? `及 ${count} 个链接` : ''}，可在回收站恢复`, entry ? () => {
+        void run({ type: 'trash/restore', id: entry.id }, '撤销失败').then(restored => {
+          if (restored) notify('success', '已恢复分类与链接')
+        })
+      } : undefined)
+    })()
   }, [links, notify, run, showToast])
 
   const handleOpenAsTabGroup = useCallback(async (category: Category) => {
@@ -469,7 +478,6 @@ function AppInner() {
     }, '添加链接失败')
     if (!result) return false
     cancelForm()
-    notify('success', '链接已添加')
     return true
   }, [cancelForm, isDuplicateUrl, notify, run])
 
@@ -490,7 +498,6 @@ function AppInner() {
     }, '修改链接失败')
     if (!result) return false
     cancelForm()
-    notify('success', '修改成功')
     return true
   }, [cancelForm, isDuplicateUrl, notify, run])
 
@@ -551,7 +558,6 @@ function AppInner() {
     if (result) {
       setEditOpen(false)
       setEditingLink(null)
-      notify('success', '修改成功')
     }
   }, [categories, editCategory, editDescription, editTags, editTitle, editUrl, editingLink, isDuplicateUrl, notify, run])
 
@@ -560,11 +566,12 @@ function AppInner() {
     if (!link || link.categoryId === targetCategoryId) return
     if (!categories.some(category => category.id === targetCategoryId)) return
     const result = await run({ type: 'link/move', id: linkId, categoryId: targetCategoryId, beforeId: null }, '移动链接失败')
-    if (result) notify('success', '已移动到目标分类')
-  }, [categories, links, notify, run])
+    return result
+  }, [categories, links, run])
 
-  const reorderLink = useCallback(async (sourceId: string, targetId: string, categoryId: string) => {
-    if (!sourceId || !targetId || sourceId === targetId) return
+  /** targetId 为 null 表示移动到该分类末尾（用于拖到分区空白处 / 添加链接卡上） */
+  const reorderLink = useCallback(async (sourceId: string, targetId: string | null, categoryId: string) => {
+    if (!sourceId || sourceId === targetId) return
     const result = await run({ type: 'link/move', id: sourceId, categoryId, beforeId: targetId }, '排序失败')
     if (!result) return
     setJustDroppedLinkId(sourceId)
@@ -590,8 +597,10 @@ function AppInner() {
   }, [engines, settings.searchEngine])
 
   const handleTagClick = useCallback((tag: string) => {
+    // 点标签只做筛选：如果焦点还在搜索框（如键盘激活标签），先移出焦点，面板就不会被展开盖住结果
+    const active = document.activeElement
+    if (active instanceof HTMLElement && active.closest('.search-box')) active.blur()
     setSearchText(`tag:${tag}`)
-    setFocusSignal(signal => signal + 1)
   }, [])
 
   const handleSaveUrl = useCallback((url: string) => {
@@ -612,12 +621,11 @@ function AppInner() {
 
   /* ── 背景 / 设置 ──────────────────────────────────── */
   const handleSelectColor = useCallback(async (color: string) => {
-    const result = await run({
+    await run({
       type: 'settings/update',
       patch: { background: { kind: 'color', color, opacity: 100, updatedAt: Date.now() } },
     }, '设置背景失败')
-    if (result) notify('success', '背景已更新')
-  }, [notify, run])
+  }, [run])
 
   const handleRemoveBackground = useCallback(async () => {
     try {
@@ -674,31 +682,33 @@ function AppInner() {
         notify('success', '没有发现新的书签')
         return
       }
-      Modal.confirm({
+      const ok = await confirm({
         title: '导入 Chrome 书签',
-        content: (
-          <div>
-            <p>将新增 <b>{result.links.length}</b> 个书签链接{result.categories.length > 0 ? <>、<b>{result.categories.length}</b> 个文件夹分类</> : null}。</p>
+        description: (
+          <div className="bookmark-import-summary">
+            <p>
+              将新增 <b>{result.links.length}</b> 个书签链接
+              {result.categories.length > 0 ? <>、<b>{result.categories.length}</b> 个文件夹分类</> : null}。
+            </p>
             {result.categories.length > 0 && (
-              <p style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>文件夹：{result.categories.map(c => c.name).join('、')}</p>
+              <p>文件夹：{result.categories.map(c => c.name).join('、')}</p>
             )}
-            <p style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>已存在的链接和分类会自动跳过。</p>
+            <p>已存在的链接和分类会自动跳过。</p>
           </div>
         ),
-        okText: '导入',
-        cancelText: '取消',
-        onOk: async () => {
-          const restored = await run({ type: 'items/restore', categories: result.categories, links: result.links }, '导入书签失败')
-          if (restored) notify('success', `已导入 ${result.links.length} 个书签、${result.categories.length} 个文件夹`)
-        },
+        confirmLabel: '导入',
+        cancelLabel: '取消',
       })
+      if (!ok) return
+      const restored = await run({ type: 'items/restore', categories: result.categories, links: result.links }, '导入书签失败')
+      if (restored) notify('success', `已导入 ${result.links.length} 个书签、${result.categories.length} 个文件夹`)
     } catch (error) {
       console.error('C_TAB: 书签导入失败', error)
       notify('error', '书签导入失败')
     } finally {
       setSyncingBookmarks(false)
     }
-  }, [db, notify, run])
+  }, [confirm, db, notify, run])
 
   const handleExportToBookmarks = useCallback(async () => {
     try {
@@ -804,35 +814,36 @@ function AppInner() {
   }, [links, notify])
 
   /* ── 菜单项 ───────────────────────────────────────── */
-  const getLinkMenuItems = useCallback((link: SavedLink): MenuProps['items'] => [
+  const getLinkMenuItems = useCallback((link: SavedLink): MenuItem[] => [
     {
       key: 'dock',
       label: link.isDocked ? '取消固定' : '固定到底栏',
-      icon: link.isDocked ? <StarFilled /> : <StarOutlined />,
+      icon: <Icon name="pin" />,
       onClick: () => {
         void toggleDock(link)
       },
     },
-    {
-      key: 'edit',
-      label: '快速编辑',
-      icon: <EditOutlined />,
-      onClick: () => {
-        setAddingCategoryId(null)
-        setEditingLinkId(link.id)
+      {
+        key: 'edit',
+        label: '快速编辑',
+        icon: <Icon name="edit" />,
+        hint: 'F2',
+        onClick: () => {
+          setAddingCategoryId(null)
+          setEditingLinkId(link.id)
+        },
       },
-    },
-    {
-      key: 'more',
-      label: '编辑全部字段…',
-      icon: <EditOutlined />,
-      onClick: () => openEditLink(link),
-    },
+      {
+        key: 'more',
+        label: '编辑全部字段…',
+        icon: <Icon name="form" />,
+        onClick: () => openEditLink(link),
+      },
     { type: 'divider' },
     {
       key: 'delete',
       label: '删除',
-      icon: <DeleteOutlined />,
+      icon: <Icon name="trash" />,
       danger: true,
       onClick: () => {
         void handleDeleteLink(link)
@@ -840,13 +851,13 @@ function AppInner() {
     },
   ], [handleDeleteLink, openEditLink, toggleDock])
 
-  const getCategoryMenuItems = useCallback((category: Category): MenuProps['items'] => {
+  const getCategoryMenuItems = useCallback((category: Category): MenuItem[] => {
     if (category.isHome) return []
     return [
       {
         key: 'rename',
         label: '重命名 / 编辑',
-        icon: <EditOutlined />,
+        icon: <Icon name="edit" />,
         onClick: () => {
           setRenamingCategory(category)
           setRenameOpen(true)
@@ -855,7 +866,7 @@ function AppInner() {
       {
         key: 'tabgroup',
         label: '在标签组中打开',
-        icon: <AppstoreOutlined />,
+        icon: <Icon name="apps" />,
         onClick: () => {
           void handleOpenAsTabGroup(category)
         },
@@ -864,7 +875,7 @@ function AppInner() {
       {
         key: 'delete',
         label: '删除',
-        icon: <DeleteOutlined />,
+        icon: <Icon name="trash" />,
         danger: true,
         onClick: () => confirmDeleteCategory(category),
       },
@@ -891,7 +902,13 @@ function AppInner() {
       void reorderLink(sourceId, targetId, categoryId)
     },
     onDropOnSection: (sourceId, categoryId) => {
-      void moveLinkToCategory(sourceId, categoryId)
+      const source = links.find(link => link.id === sourceId)
+      // 拖回本分区的空白处 / 添加链接卡：追加到该分类末尾
+      if (source && source.categoryId === categoryId) {
+        void reorderLink(sourceId, null, categoryId)
+      } else {
+        void moveLinkToCategory(sourceId, categoryId)
+      }
     },
     draggingLinkId,
     onDragStartLink: (link, event: DragEvent<HTMLDivElement>) => {
@@ -902,7 +919,7 @@ function AppInner() {
     onDragEndLink: () => setDraggingLinkId(null),
   }), [
     settings.openInNewTab, health, getLinkMenuItems, recordUse, handleTagClick, handleInlineEdit,
-    openEditLink, startAddForCategory, handleInlineAdd, cancelForm, reorderLink,
+    openEditLink, startAddForCategory, handleInlineAdd, cancelForm, reorderLink, links,
     moveLinkToCategory, draggingLinkId,
   ])
 
@@ -929,8 +946,8 @@ function AppInner() {
   const handleContentKeyDown = useCallback((event: ReactKeyboardEvent<HTMLElement>) => {
     if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return
     const target = event.target as HTMLElement
-    if (!target.classList.contains('link-title-link')) return
-    const anchors = Array.from(event.currentTarget.querySelectorAll<HTMLAnchorElement>('a.link-title-link'))
+    if (!target.classList.contains('link-card__title')) return
+    const anchors = Array.from(event.currentTarget.querySelectorAll<HTMLAnchorElement>('a.link-card__title'))
     const index = anchors.indexOf(target as HTMLAnchorElement)
     if (index < 0) return
     event.preventDefault()
@@ -966,7 +983,6 @@ function AppInner() {
   if (!db) {
     return (
       <div className="app-layout app-loading" aria-busy="true">
-        {contextHolder}
         <div className="app-loading-text">正在加载 C_TAB…</div>
       </div>
     )
@@ -977,9 +993,12 @@ function AppInner() {
   const showWallpaper = background.kind === 'image' && Boolean(wallpaperUrl)
 
   return (
-    <div className="app-layout" data-density={settings.density} style={{ '--page-bg': pageBg } as CSSProperties}>
-      {contextHolder}
-
+    <div
+      className="app-layout"
+      data-density={settings.density}
+      data-wallpaper={showWallpaper ? 'true' : undefined}
+      style={{ '--page-bg': pageBg, '--content-max': CONTENT_MAX[settings.contentWidth] } as CSSProperties}
+    >
       {showWallpaper && (
         <>
           <div
@@ -1000,7 +1019,20 @@ function AppInner() {
         </>
       )}
 
-      <AppHeader
+      <CategoryDock
+        categories={categories}
+        activeCategoryId={activeCategory?.id ?? ''}
+        onSelectCategory={handleSelectCategory}
+        onAddCategory={() => setCategoryModalOpen(true)}
+        getCategoryMenuItems={getCategoryMenuItems}
+        onDropLinkToCategory={(linkId, targetCategoryId) => {
+          void moveLinkToCategory(linkId, targetCategoryId)
+          setDraggingLinkId(null)
+        }}
+      />
+
+      <div className="app-main">
+        <AppHeader
         showClock={settings.showClock}
         focusMode={focusMode}
         onToggleFocusMode={toggleFocusMode}
@@ -1023,125 +1055,116 @@ function AppInner() {
           onToggleDock={link => {
             void toggleDock(link)
           }}
-          focusSignal={focusSignal}
         />
       </AppHeader>
 
-      <div className="app-body">
-        <CategoryDock
-          categories={categories}
-          activeCategoryId={activeCategory?.id ?? ''}
-          onSelectCategory={handleSelectCategory}
-          onAddCategory={() => setCategoryModalOpen(true)}
-          getCategoryMenuItems={getCategoryMenuItems}
-          onDropLinkToCategory={(linkId, targetCategoryId) => {
-            void moveLinkToCategory(linkId, targetCategoryId)
-            setDraggingLinkId(null)
-          }}
-        />
-
         <main
-          className={`app-content ${showEmptyBoard ? 'app-content--empty' : ''}`}
+          className={`app-content ${focusMode ? 'app-content--focus' : ''} ${showEmptyBoard ? 'app-content--empty' : ''}`}
           ref={contentRef}
           onKeyDown={handleContentKeyDown}
         >
-          {hasFilter && (
-            <div className="filter-bar">
-              <span>
-                筛选：{tagFilter ? `标签 “${tagFilter}”` : ''}{tagFilter && onlyBroken ? ' · ' : ''}
-                {onlyBroken ? '仅不可达' : ''}
-              </span>
-              <button
-                type="button"
-                onClick={() => {
-                  setSearchText('')
-                  setOnlyBroken(false)
-                }}
-              >
-                清除筛选
-              </button>
-            </div>
-          )}
+          <div className="app-content__inner">
+            {hasFilter && (
+              <div className="filter-bar">
+                <span>
+                  筛选：{tagFilter ? `标签 “${tagFilter}”` : ''}{tagFilter && onlyBroken ? ' · ' : ''}
+                  {onlyBroken ? '仅不可达' : ''}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchText('')
+                    setOnlyBroken(false)
+                  }}
+                >
+                  清除筛选
+                </button>
+              </div>
+            )}
 
-          {recent.length > 0 && (
-            <section className="link-section link-section--recent" aria-label="最近使用">
-              <div className="link-section-header">
-                <div className="link-section-toggle link-section-toggle--static">
-                  <HistoryOutlined className="link-section-chevron" />
-                  <span className="link-section-title">最近使用</span>
+            {recent.length > 0 && (
+              <section className="link-section link-section--recent" aria-label="最近使用">
+                <div className="link-section-header">
+                  <div className="link-section-toggle link-section-toggle--static">
+                    <Icon name="history" className="link-section-chevron" />
+                    <span className="link-section-title">最近使用</span>
+                  </div>
                 </div>
-              </div>
-              <div className="links-grid">
-                {recent.map(link => (
-                  editingLinkId === link.id ? (
-                    <InlineLinkForm
-                      key={link.id}
-                      mode="edit"
-                      initialTitle={link.title}
-                      initialUrl={link.url}
-                      onSubmit={values => handleInlineEdit(link, values)}
-                      onCancel={cancelForm}
-                      onMore={() => openEditLink(link)}
-                    />
-                  ) : (
-                    <div key={link.id} className="link-cell">
-                      <LinkCard
-                        link={link}
-                        menuItems={getLinkMenuItems(link)}
-                        openInNewTab={settings.openInNewTab}
-                        health={health[link.url]?.status ?? 'unknown'}
-                        onOpen={recordUse}
-                        onTagClick={handleTagClick}
-                        onDoubleClick={item => {
-                          setAddingCategoryId(null)
-                          setEditingLinkId(item.id)
-                        }}
+                <div className="links-grid">
+                  {recent.map(link => (
+                    editingLinkId === link.id ? (
+                      <InlineLinkForm
+                        key={link.id}
+                        mode="edit"
+                        initialTitle={link.title}
+                        initialUrl={link.url}
+                        onSubmit={values => handleInlineEdit(link, values)}
+                        onCancel={cancelForm}
+                        onMore={() => openEditLink(link)}
                       />
-                    </div>
-                  )
-                ))}
-              </div>
-            </section>
-          )}
+                    ) : (
+                      <div key={link.id} className="link-cell">
+                        <LinkCard
+                          link={link}
+                          menuItems={getLinkMenuItems(link)}
+                          openInNewTab={settings.openInNewTab}
+                          health={health[link.url]?.status ?? 'unknown'}
+                          titleTabIndex={rovingKey === `recent:${link.id}` ? 0 : -1}
+                          onTitleFocus={() => setRovingKey(`recent:${link.id}`)}
+                          onOpen={recordUse}
+                          onTagClick={handleTagClick}
+                          onDoubleClick={item => {
+                            setAddingCategoryId(null)
+                            setEditingLinkId(item.id)
+                          }}
+                        />
+                      </div>
+                    )
+                  ))}
+                </div>
+              </section>
+            )}
 
-          {visibleCategories.map(category => (
-            <LinkSection
-              key={category.id}
-              category={category}
-              links={sectionLinks[category.id] ?? []}
-              ops={sectionOps}
-              editingLinkId={editingLinkId}
-              addingCategoryId={addingCategoryId}
-              initialAddUrl={pendingAddUrl}
-              justDroppedLinkId={justDroppedLinkId}
-              showHotkeys={altHeld && category.id === activeCategory?.id}
-              hideHeader={focusMode}
-              headerMenuItems={getCategoryMenuItems(category)}
-              onToggleCollapse={handleToggleCollapse}
-              sectionRef={element => {
-                sectionRefs.current[category.id] = element
-              }}
-            />
-          ))}
+            {visibleCategories.map(category => (
+              <LinkSection
+                key={category.id}
+                category={category}
+                links={sectionLinks[category.id] ?? []}
+                ops={sectionOps}
+                editingLinkId={editingLinkId}
+                addingCategoryId={addingCategoryId}
+                initialAddUrl={pendingAddUrl}
+                justDroppedLinkId={justDroppedLinkId}
+                showHotkeys={altHeld && category.id === activeCategory?.id}
+                hideHeader={focusMode}
+                rovingLinkId={mainRovingId}
+                onTitleFocus={linkId => setRovingKey(`main:${linkId}`)}
+                headerMenuItems={getCategoryMenuItems(category)}
+                onToggleCollapse={handleToggleCollapse}
+                sectionRef={element => {
+                  sectionRefs.current[category.id] = element
+                }}
+              />
+            ))}
 
-          {showNoMatch && <div className="empty-state">没有符合筛选条件的链接。</div>}
+            {showNoMatch && <div className="empty-state">没有符合筛选条件的链接。</div>}
 
-          {showEmptyBoard && (
-            <EmptyBoard
-              title={focusMode && activeCategory ? `“${activeCategory.name}”还没有链接` : '还没有任何链接'}
-              description="把常用网站收进来，以后每次打开新标签页都能一键直达。"
-              primaryLabel="添加第一个链接"
-              onPrimary={startAddForActive}
-              secondaryLabel="从 Chrome 书签导入"
-              onSecondary={() => { void handleImportFromBookmarks() }}
-              busy={syncingBookmarks}
-              tip="也可以在任意网页右键选择“保存到 C_TAB”，或按 Alt+Shift+D 收藏当前页。"
-            />
-          )}
+            {showEmptyBoard && (
+              <EmptyBoard
+                title={focusMode && activeCategory ? `“${activeCategory.name}”还没有链接` : '还没有任何链接'}
+                description="把常用网站收进来，以后每次打开新标签页都能一键直达。"
+                primaryLabel="添加第一个链接"
+                onPrimary={startAddForActive}
+                secondaryLabel="从 Chrome 书签导入"
+                onSecondary={() => { void handleImportFromBookmarks() }}
+                busy={syncingBookmarks}
+                tip="也可以在任意网页右键选择“保存到 C_TAB”，或按 Alt+Shift+D 收藏当前页。"
+              />
+            )}
+          </div>
         </main>
-      </div>
 
-      {dockedLinks.length > 0 && (
+        {dockedLinks.length > 0 && (
         <footer className="app-footer">
           <DockBar
             links={dockedLinks}
@@ -1150,95 +1173,162 @@ function AppInner() {
             onOpen={recordUse}
           />
         </footer>
-      )}
+        )}
+      </div>
 
       {/* ── 添加分类 ── */}
-      <Modal
-        title="添加分类"
+      <Dialog
         open={isCategoryModalOpen}
-        onOk={() => form.submit()}
-        okText="保存"
-        cancelText="取消"
-        onCancel={() => {
-          form.resetFields()
-          setCategoryModalOpen(false)
-        }}
+        onClose={() => setCategoryModalOpen(false)}
+        title="添加分类"
+        subtitle="分类会同时出现在左侧轨道与内容分区。"
+        width={520}
+        footer={
+          <>
+            <span className="ui-spacer" />
+            <Button onClick={() => setCategoryModalOpen(false)}>取消</Button>
+            <Button variant="primary" type="submit" form="category-create-form">
+              保存
+            </Button>
+          </>
+        }
       >
-        <CategoryForm form={form} onFinish={values => { void handleAddCategory(values) }} />
-      </Modal>
+        <CategoryForm
+          formId="category-create-form"
+          autoFocus
+          onSubmit={values => {
+            void handleAddCategory(values)
+          }}
+        />
+      </Dialog>
 
       {/* ── 编辑分类 ── */}
-      <Modal
-        title="编辑分类"
+      <Dialog
         open={isRenameOpen}
-        onOk={() => editForm.submit()}
-        okText="保存"
-        cancelText="取消"
-        onCancel={() => {
-          editForm.resetFields()
+        onClose={() => {
           setRenameOpen(false)
           setRenamingCategory(null)
         }}
+        title="编辑分类"
+        subtitle={renamingCategory ? `正在编辑“${renamingCategory.name}”` : undefined}
+        width={520}
+        footer={
+          <>
+            <span className="ui-spacer" />
+            <Button
+              onClick={() => {
+                setRenameOpen(false)
+                setRenamingCategory(null)
+              }}
+            >
+              取消
+            </Button>
+            <Button variant="primary" type="submit" form="category-edit-form">
+              保存
+            </Button>
+          </>
+        }
       >
         <CategoryForm
-          form={editForm}
-          initialValues={renamingCategory ?? undefined}
-          onFinish={values => { void handleRenameCategory(values) }}
+          key={renamingCategory?.id ?? 'rename'}
+          formId="category-edit-form"
+          initialValues={
+            renamingCategory
+              ? { name: renamingCategory.name, icon: renamingCategory.icon, color: renamingCategory.color }
+              : undefined
+          }
+          onSubmit={values => {
+            void handleRenameCategory(values)
+          }}
         />
-      </Modal>
+      </Dialog>
 
       {/* ── 编辑链接（完整字段） ── */}
-      <Modal
-        title="编辑链接"
+      <Dialog
         open={isEditOpen}
-        onOk={() => { void handleSaveEditedLink() }}
-        okText="保存"
-        cancelText="取消"
-        onCancel={() => {
+        onClose={() => {
           setEditOpen(false)
           setEditingLink(null)
         }}
+        title="编辑链接"
         width={480}
+        footer={
+          <>
+            <span className="ui-spacer" />
+            <Button
+              onClick={() => {
+                setEditOpen(false)
+                setEditingLink(null)
+              }}
+            >
+              取消
+            </Button>
+            <Button
+              variant="primary"
+              onClick={() => {
+                void handleSaveEditedLink()
+              }}
+            >
+              保存
+            </Button>
+          </>
+        }
       >
         <div className="edit-link-form">
-          <label className="field-label" htmlFor="edit-link-title">标题</label>
-          <Input id="edit-link-title" value={editTitle} onChange={event => setEditTitle(event.target.value)} maxLength={50} />
+          <Field label="标题" htmlFor="edit-link-title">
+            <Input
+              id="edit-link-title"
+              value={editTitle}
+              maxLength={50}
+              onChange={event => setEditTitle(event.target.value)}
+            />
+          </Field>
 
-          <label className="field-label" htmlFor="edit-link-url">链接地址</label>
-          <Input id="edit-link-url" value={editUrl} onChange={event => setEditUrl(event.target.value)} />
+          <Field label="链接地址" htmlFor="edit-link-url">
+            <Input
+              id="edit-link-url"
+              value={editUrl}
+              onChange={event => setEditUrl(event.target.value)}
+            />
+          </Field>
 
-          <label className="field-label" htmlFor="edit-link-category">分类</label>
-          <Select
-            id="edit-link-category"
-            style={{ width: '100%' }}
-            value={editCategory}
-            onChange={value => setEditCategory(value)}
-            placeholder="选择分类"
-            options={categories.map(category => ({ label: category.name, value: category.id }))}
-          />
+          <Field label="分类" htmlFor="edit-link-category">
+            <Select
+              id="edit-link-category"
+              className="edit-link-select"
+              value={editCategory}
+              onChange={setEditCategory}
+              placeholder="选择分类"
+              options={categories.map(category => ({ label: category.name, value: category.id }))}
+            />
+          </Field>
 
-          <label className="field-label" htmlFor="edit-link-description">备注（可选）</label>
-          <Input.TextArea
-            id="edit-link-description"
-            placeholder="备注（可选）"
-            value={editDescription}
-            onChange={event => setEditDescription(event.target.value)}
-            rows={2}
-            maxLength={200}
-            showCount
-          />
+          <Field label="备注（可选）" htmlFor="edit-link-description">
+            <Textarea
+              id="edit-link-description"
+              placeholder="备注（可选）"
+              value={editDescription}
+              maxLength={200}
+              rows={2}
+              onChange={event => setEditDescription(event.target.value)}
+            />
+          </Field>
 
-          <div className="field-label">标签（回车添加）</div>
-          <TagInput tags={editTags} onChange={setEditTags} />
+          <div className="ui-field">
+            <span className="ui-field__label">标签（回车添加）</span>
+            <TagInput tags={editTags} onChange={setEditTags} />
+          </div>
 
           {editingLink && (
             <div className="edit-link-meta">
               使用 {editingLink.uses ?? 0} 次
-              {editingLink.lastUsedAt ? ` · 最近使用 ${new Date(editingLink.lastUsedAt).toLocaleString('zh-CN')}` : ''}
+              {editingLink.lastUsedAt
+                ? ` · 最近使用 ${new Date(editingLink.lastUsedAt).toLocaleString('zh-CN')}`
+                : ''}
             </div>
           )}
         </div>
-      </Modal>
+      </Dialog>
 
       {/* ── 设置 ── */}
       {isSettingsOpen && (
@@ -1322,47 +1412,17 @@ function AppInner() {
         onChange={event => { void handleImportFileChange(event) }}
       />
 
-      {toast && (
-        <div className="undo-toast" role="status">
-          <span>{toast.text}</span>
-          {toast.undo && (
-            <button
-              type="button"
-              className="undo-toast-btn"
-              onClick={() => {
-                const undo = toast.undo
-                if (toastTimer.current) window.clearTimeout(toastTimer.current)
-                setToast(null)
-                undo?.()
-              }}
-            >
-              <UndoOutlined /> 撤销
-            </button>
-          )}
-        </div>
-      )}
     </div>
   )
 }
 
 function App() {
-  const db = useDb()
-  const systemDark = useSystemDark()
-  const themeMode = db?.settings.theme ?? 'system'
-  const accent = db?.settings.accent ?? DEFAULT_ACCENT
-  const isDark = themeMode === 'system' ? systemDark : themeMode === 'dark'
-
   return (
-    <ConfigProvider
-      theme={{
-        algorithm: isDark ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
-        token: { colorPrimary: accent, borderRadius: 10 },
-      }}
-    >
+    <FeedbackProvider>
       <ErrorBoundary>
         <AppInner />
       </ErrorBoundary>
-    </ConfigProvider>
+    </FeedbackProvider>
   )
 }
 

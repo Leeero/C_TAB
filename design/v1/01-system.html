@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light" data-density="standard">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>C_TAB · 视觉稿 v1 · 设计语言</title>
+    <link rel="stylesheet" href="./tokens.css" />
+    <link rel="stylesheet" href="./ui.css" />
+    <link rel="stylesheet" href="./screens.css" />
+  </head>
+  <body>
+    <main class="doc">
+      <header class="doc__head">
+        <div>
+          <h1 class="doc__title">静默工作台 · Quiet Workbench</h1>
+          <p class="doc__lead">
+            C_TAB 视觉语言 v1。用纸感中性色承托内容，只用一条发丝线分层，把颜色留给唯一的强调色；
+            所有控件自研，不引入任何组件库，全部由 CSS 变量驱动，深浅色与三档密度只是切换 <code>data-*</code> 属性。
+          </p>
+        </div>
+        <div class="doc__meta">
+          v1 · 2026.12<br />
+          零 antd 依赖<br />
+          6 类控件 / 24 图标
+        </div>
+      </header>
+
+      <!-- ── 色彩 ────────────────────────────────────── -->
+      <section class="ds">
+        <h2 class="ds__title">色彩 <span>surface &amp; ink</span></h2>
+        <div class="swatches swatches--8">
+          <div class="swatch">
+            <div class="swatch__chip" style="background: var(--bg)"></div>
+            <div class="swatch__meta"><b>底色 bg</b>#f6f6f3 · 暖白，非纯白</div>
+          </div>
+          <div class="swatch">
+            <div class="swatch__chip" style="background: var(--surface)"></div>
+            <div class="swatch__meta"><b>表面 surface</b>#ffffff · 卡片与浮层</div>
+          </div>
+          <div class="swatch">
+            <div class="swatch__chip" style="background: var(--surface-2)"></div>
+            <div class="swatch__meta"><b>次表面 surface-2</b>#fafaf7 · 悬停 / 页脚</div>
+          </div>
+          <div class="swatch">
+            <div class="swatch__chip" style="background: var(--surface-3)"></div>
+            <div class="swatch__meta"><b>内嵌 surface-3</b>#f1f1ec · 图标底 / 轨道</div>
+          </div>
+          <div class="swatch">
+            <div class="swatch__chip" style="background: var(--hairline)"></div>
+            <div class="swatch__meta"><b>发丝线 hairline</b>#e7e6e0 · 唯一边界线</div>
+          </div>
+          <div class="swatch">
+            <div class="swatch__chip" style="background: var(--ink)"></div>
+            <div class="swatch__meta"><b>主文字 ink</b>#17181a · 近黑微暖</div>
+          </div>
+          <div class="swatch">
+            <div class="swatch__chip" style="background: var(--ink-2)"></div>
+            <div class="swatch__meta"><b>次文字 ink-2</b>#5b5f66 · 说明文字</div>
+          </div>
+          <div class="swatch">
+            <div class="swatch__chip" style="background: var(--ink-3)"></div>
+            <div class="swatch__meta"><b>弱文字 ink-3</b>#8a8e95 · 域名 / 计数</div>
+          </div>
+        </div>
+
+        <h2 class="ds__title" style="margin-top: 26px">强调与语义 <span>accent &amp; semantics</span></h2>
+        <div class="swatches">
+          <div class="swatch">
+            <div class="swatch__chip" style="background: var(--accent)"></div>
+            <div class="swatch__meta"><b>强调 accent</b>#3a5bc7 · 墨蓝，唯一彩色</div>
+          </div>
+          <div class="swatch">
+            <div class="swatch__chip" style="background: var(--accent-soft)"></div>
+            <div class="swatch__meta"><b>强调底 accent-soft</b>选中行 / 选中卡片</div>
+          </div>
+          <div class="swatch">
+            <div class="swatch__chip" style="background: var(--danger)"></div>
+            <div class="swatch__meta"><b>危险 danger</b>#c2453d · 破坏性操作</div>
+          </div>
+          <div class="swatch">
+            <div class="swatch__chip" style="background: var(--warn)"></div>
+            <div class="swatch__meta"><b>警示 warn</b>#a9711a · 不可撤销提醒</div>
+          </div>
+          <div class="swatch">
+            <div class="swatch__chip" style="background: var(--ok)"></div>
+            <div class="swatch__meta"><b>正常 ok</b>#2c7a58 · 状态点</div>
+          </div>
+          <div class="swatch">
+            <div class="swatch__chip" style="background: var(--accent-ring)"></div>
+            <div class="swatch__meta"><b>焦点环</b>accent 26% 透明度</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── 字体 ────────────────────────────────────── -->
+      <section class="ds">
+        <h2 class="ds__title">字体 <span>system sans · 中文优先</span></h2>
+        <div class="type-scale">
+          <div class="type-row">
+            <span class="type-row__spec">20 / 500 · clock</span>
+            <span style="font-size: var(--fs-20); font-weight: 500; letter-spacing: -0.015em">14:30</span>
+            <span class="muted t-13">顶栏时钟，等宽数字</span>
+          </div>
+          <div class="type-row">
+            <span class="type-row__spec">16 / 600 · dialog</span>
+            <span style="font-size: var(--fs-16); font-weight: 600; letter-spacing: -0.011em">导入数据</span>
+            <span class="muted t-13">弹窗与抽屉标题</span>
+          </div>
+          <div class="type-row">
+            <span class="type-row__spec">13 / 500 · body</span>
+            <span style="font-size: var(--fs-13); font-weight: 500">链接标题、控件文字</span>
+            <span class="muted t-13">界面正文基准</span>
+          </div>
+          <div class="type-row">
+            <span class="type-row__spec">12 / 400 · meta</span>
+            <span style="font-size: var(--fs-12); color: var(--ink-2)">说明文字、域名、分组标题</span>
+            <span class="muted t-13">次级信息</span>
+          </div>
+          <div class="type-row">
+            <span class="type-row__spec">11 / 600 · eyebrow</span>
+            <span class="eyebrow">section label</span>
+            <span class="muted t-13">字距 0.06em 的分组标签</span>
+          </div>
+          <div class="type-row">
+            <span class="type-row__spec">mono · kbd</span>
+            <span class="mono t-12">⌘K · esc · tag:work</span>
+            <span class="muted t-13">仅用于快捷键与代码</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── 形状 ────────────────────────────────────── -->
+      <section class="ds">
+        <h2 class="ds__title">间距 / 圆角 / 阴影 <span>shape &amp; depth</span></h2>
+        <div class="gallery">
+          <div class="spec">
+            <div class="spec__label">间距刻度 · 4 的倍数</div>
+            <div class="spec__content" style="align-items: flex-end">
+              <div style="width: 4px; height: 28px; background: var(--accent-soft-2)"></div>
+              <div style="width: 8px; height: 28px; background: var(--accent-soft-2)"></div>
+              <div style="width: 12px; height: 28px; background: var(--accent-soft-2)"></div>
+              <div style="width: 16px; height: 28px; background: var(--accent-soft-2)"></div>
+              <div style="width: 24px; height: 28px; background: var(--accent-soft-2)"></div>
+              <div style="width: 32px; height: 28px; background: var(--accent-soft-2)"></div>
+              <div style="width: 48px; height: 28px; background: var(--accent-soft-2)"></div>
+            </div>
+          </div>
+
+          <div class="spec">
+            <div class="spec__label">圆角 · 8 / 10 / 14 / 18 / 22</div>
+            <div class="spec__content">
+              <div style="width: 46px; height: 46px; border-radius: var(--r-sm); background: var(--accent-soft-2); border: 1px solid var(--hairline)"></div>
+              <div style="width: 46px; height: 46px; border-radius: var(--r-md); background: var(--accent-soft-2); border: 1px solid var(--hairline)"></div>
+              <div style="width: 46px; height: 46px; border-radius: var(--r-lg); background: var(--accent-soft-2); border: 1px solid var(--hairline)"></div>
+              <div style="width: 46px; height: 46px; border-radius: var(--r-xl); background: var(--accent-soft-2); border: 1px solid var(--hairline)"></div>
+              <div style="width: 46px; height: 46px; border-radius: var(--r-2xl); background: var(--accent-soft-2); border: 1px solid var(--hairline)"></div>
+            </div>
+          </div>
+
+          <div class="spec">
+            <div class="spec__label">阴影 · 只给浮层</div>
+            <div class="spec__content">
+              <div style="width: 74px; height: 44px; border-radius: var(--r-md); background: var(--surface); box-shadow: var(--sh-1)"></div>
+              <div style="width: 74px; height: 44px; border-radius: var(--r-md); background: var(--surface); box-shadow: var(--sh-2)"></div>
+              <div style="width: 74px; height: 44px; border-radius: var(--r-md); background: var(--surface); box-shadow: var(--sh-3)"></div>
+            </div>
+          </div>
+
+          <div class="spec">
+            <div class="spec__label">图标 · 24 网格 / 1.6 描边</div>
+            <div class="spec__content" style="color: var(--ink-2)">
+              <svg class="icon icon--20"><use href="#i-search" /></svg>
+              <svg class="icon icon--20"><use href="#i-grid" /></svg>
+              <svg class="icon icon--20"><use href="#i-layers" /></svg>
+              <svg class="icon icon--20"><use href="#i-star" /></svg>
+              <svg class="icon icon--20"><use href="#i-clock" /></svg>
+              <svg class="icon icon--20"><use href="#i-link" /></svg>
+              <svg class="icon icon--20"><use href="#i-pin" /></svg>
+              <svg class="icon icon--20"><use href="#i-folder" /></svg>
+              <svg class="icon icon--20"><use href="#i-tag" /></svg>
+              <svg class="icon icon--20"><use href="#i-trash" /></svg>
+              <svg class="icon icon--20"><use href="#i-moon" /></svg>
+              <svg class="icon icon--20"><use href="#i-sun" /></svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── 组件 ────────────────────────────────────── -->
+      <section class="ds">
+        <h2 class="ds__title">组件 <span>hand-rolled primitives</span></h2>
+        <div class="gallery">
+          <div class="spec">
+            <div class="spec__label">Button · 主要 / 默认 / 幽灵 / 破坏 / 图标</div>
+            <div class="spec__content">
+              <button class="btn btn--primary" type="button">保存</button>
+              <button class="btn" type="button">取消</button>
+              <button class="btn btn--ghost" type="button">更多</button>
+              <button class="btn btn--danger" type="button">删除分类</button>
+              <button class="btn btn--icon" type="button" aria-label="设置">
+                <svg class="icon"><use href="#i-settings" /></svg>
+              </button>
+              <button class="btn" type="button" disabled>已禁用</button>
+            </div>
+          </div>
+
+          <div class="spec spec--stack">
+            <div class="spec__label">Input · 默认 / 聚焦 / 错误 / 文本域</div>
+            <div class="spec__content">
+              <div class="field">
+                <span class="field__label">分类名称</span>
+                <div class="input"><input value="开发工具" /></div>
+                <span class="field__hint">最多 12 个字符</span>
+              </div>
+              <div class="field">
+                <div class="input" style="border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring)">
+                  <svg class="icon"><use href="#i-search" /></svg>
+                  <input value="github" />
+                  <span class="input__suffix">⌘K</span>
+                </div>
+              </div>
+              <div class="field">
+                <div class="input input--invalid"><input value="https://" /></div>
+                <span class="field__hint field__hint--error">请输入以 http(s):// 开头的完整地址</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="spec">
+            <div class="spec__label">Segmented · 主题 / 密度</div>
+            <div class="spec__content">
+              <div class="seg">
+                <button class="seg__item" type="button" aria-selected="false">浅色</button>
+                <button class="seg__item" type="button" aria-selected="true">深色</button>
+                <button class="seg__item" type="button" aria-selected="false">跟随系统</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="spec spec--stack">
+            <div class="spec__label">RadioCard · 导入方式</div>
+            <div class="spec__content">
+              <div class="radio-card" data-checked="false">
+                <span class="radio-card__mark"></span>
+                <div>
+                  <div class="radio-card__title">追加导入</div>
+                  <div class="radio-card__desc">只新增当前不存在的数据。</div>
+                </div>
+              </div>
+              <div class="radio-card" data-checked="true">
+                <span class="radio-card__mark"></span>
+                <div>
+                  <div class="radio-card__title">合并导入</div>
+                  <div class="radio-card__desc">按 id 与 URL 合并，较旧版本不覆盖。</div>
+                </div>
+              </div>
+              <div class="radio-card" data-tones="danger" data-checked="false">
+                <span class="radio-card__mark"></span>
+                <div>
+                  <div class="radio-card__title">覆盖导入</div>
+                  <div class="radio-card__desc">替换全部现有数据，不可撤销。</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="spec">
+            <div class="spec__label">Switch / Slider / Checkbox</div>
+            <div class="spec__content" style="gap: 14px">
+              <button class="switch" role="switch" aria-checked="true" type="button"></button>
+              <button class="switch" role="switch" aria-checked="false" type="button"></button>
+              <button class="check" role="checkbox" aria-checked="true" type="button">
+                <span class="check__box"><svg class="icon" style="width: 11px; height: 11px"><use href="#i-check" /></svg></span>
+                开启
+              </button>
+              <button class="check" role="checkbox" aria-checked="false" type="button">
+                <span class="check__box"><svg class="icon" style="width: 11px; height: 11px"><use href="#i-check" /></svg></span>
+                关闭
+              </button>
+            </div>
+            <div class="spec__content" style="margin-top: 12px">
+              <input class="range" type="range" min="0" max="100" value="64" style="--pct: 64%" />
+            </div>
+          </div>
+
+          <div class="spec">
+            <div class="spec__label">Tag / Kbd / 状态点</div>
+            <div class="spec__content">
+              <span class="tag tag--accent">开发</span>
+              <span class="tag">设计</span>
+              <span class="tag tag--danger">不可达</span>
+              <span class="tag tag--ok">已同步</span>
+              <span class="tag tag--outline">v2.0.0</span>
+              <span class="kbd">⌘</span><span class="kbd">K</span>
+              <span class="dot dot--ok"></span>
+              <span class="dot dot--warn"></span>
+              <span class="dot dot--danger"></span>
+            </div>
+          </div>
+
+          <div class="spec">
+            <div class="spec__label">Menu · 右键 / ⋯ 菜单</div>
+            <div class="spec__content" style="align-items: flex-start">
+              <div class="menu">
+                <div class="menu__label">链接</div>
+                <button class="menu__item" type="button">
+                  <svg class="icon"><use href="#i-external" /></svg>在新标签页打开
+                  <span class="menu__hint">↵</span>
+                </button>
+                <button class="menu__item" type="button">
+                  <svg class="icon"><use href="#i-edit" /></svg>编辑
+                </button>
+                <button class="menu__item" type="button">
+                  <svg class="icon"><use href="#i-pin" /></svg>固定到底栏
+                </button>
+                <button class="menu__item" type="button">
+                  <svg class="icon"><use href="#i-copy" /></svg>复制链接
+                </button>
+                <div class="menu__sep"></div>
+                <button class="menu__item menu__item--danger" type="button">
+                  <svg class="icon"><use href="#i-trash" /></svg>删除
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="spec spec--stack">
+            <div class="spec__label">Banner · 三种语气</div>
+            <div class="spec__content">
+              <div class="banner banner--accent">
+                <svg class="icon"><use href="#i-info" /></svg>
+                <span>旧版导出格式已自动转换。</span>
+              </div>
+              <div class="banner banner--warn">
+                <svg class="icon"><use href="#i-warn" /></svg>
+                <span>覆盖导入会替换全部现有数据，且不可撤销。</span>
+              </div>
+              <div class="banner banner--danger">
+                <svg class="icon"><use href="#i-warn" /></svg>
+                <span>导入失败：文件结构无法识别。</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="spec spec--stack">
+            <div class="spec__label">Toast · 带撤销</div>
+            <div class="spec__content">
+              <div class="toast">
+                已删除「GitHub」
+                <button class="toast__action" type="button">撤销</button>
+              </div>
+              <div class="toast" style="align-self: flex-start">
+                已固定到 底栏
+                <button class="toast__action" type="button">查看</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="spec spec--stack">
+            <div class="spec__label">Empty · 空状态</div>
+            <div class="spec__content">
+              <div class="empty" style="padding: 18px 12px">
+                <div class="empty__art">
+                  <svg class="icon icon--20"><use href="#i-grid" /></svg>
+                </div>
+                <div class="empty__title">还没有任何链接</div>
+                <div class="empty__desc">把常用网站收进来，每次打开新标签页都能一键直达。</div>
+                <div class="empty__actions">
+                  <button class="btn btn--primary btn--sm" type="button">添加第一个链接</button>
+                  <button class="btn btn--sm" type="button">从书签导入</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="spec spec--stack">
+            <div class="spec__label">Panel · 设置行</div>
+            <div class="spec__content">
+              <div class="panel">
+                <div class="panel__row">
+                  <div class="panel__text">
+                    <div class="panel__name">显示时钟</div>
+                    <div class="panel__desc">在顶栏左侧显示当前时间与日期。</div>
+                  </div>
+                  <button class="switch" role="switch" aria-checked="true" type="button"></button>
+                </div>
+                <div class="panel__row">
+                  <div class="panel__text">
+                    <div class="panel__name">专注模式</div>
+                    <div class="panel__desc">只显示当前分类。</div>
+                  </div>
+                  <button class="switch" role="switch" aria-checked="false" type="button"></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── 动效 ────────────────────────────────────── -->
+      <section class="ds">
+        <h2 class="ds__title">动效 <span>只动 transform 与 opacity</span></h2>
+        <table class="hotkey-table">
+          <tr><td>悬停反馈</td><td><span class="mono t-12">110ms</span> · ease(0.2, 0.7, 0.3, 1)</td></tr>
+          <tr><td>浮层出现 / 消失</td><td><span class="mono t-12">170ms</span> · 位移 4px + 透明度</td></tr>
+          <tr><td>抽屉滑入</td><td><span class="mono t-12">240ms</span> · translateX(16px)</td></tr>
+          <tr><td>卡片抬升</td><td><span class="mono t-12">1px</span> · 不改变布局</td></tr>
+          <tr><td>统一约束</td><td>不使用 width / height / top / left 动画</td></tr>
+        </table>
+      </section>
+    </main>
+
+    <script src="./mock.js"></script>
+  </body>
+</html>

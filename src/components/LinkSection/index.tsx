@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import type { DragEvent, FC, Ref } from 'react'
-import { Dropdown } from 'antd'
-import type { MenuProps } from 'antd'
-import { DownOutlined, PlusOutlined } from '@ant-design/icons'
+import { Icon, PopoverMenu } from '../../ui'
+import type { MenuItem } from '../../ui'
 import type { Category, SavedLink } from '../../types'
 import type { HealthMap } from '../../utils/linkHealth'
 import { renderIcon } from '../../utils/iconUtils'
@@ -14,7 +13,7 @@ import './index.css'
 export interface SectionOps {
   openInNewTab: boolean
   health: HealthMap
-  getLinkMenuItems: (link: SavedLink) => MenuProps['items']
+  getLinkMenuItems: (link: SavedLink) => MenuItem[]
   onOpenLink: (link: SavedLink) => void
   onTagClick: (tag: string) => void
   onStartEdit: (link: SavedLink) => void
@@ -40,7 +39,10 @@ interface LinkSectionProps {
   justDroppedLinkId?: string | null
   showHotkeys?: boolean
   hideHeader?: boolean
-  headerMenuItems?: MenuProps['items']
+  /** roving tabindex：当前分区里应作为 Tab 停靠点的那张卡片 */
+  rovingLinkId?: string
+  onTitleFocus?: (linkId: string) => void
+  headerMenuItems?: MenuItem[]
   onToggleCollapse?: (category: Category) => void
   sectionRef?: Ref<HTMLElement>
 }
@@ -56,13 +58,16 @@ const LinkSection: FC<LinkSectionProps> = ({
   justDroppedLinkId,
   showHotkeys = false,
   hideHeader = false,
+  rovingLinkId,
+  onTitleFocus,
   headerMenuItems,
   onToggleCollapse,
   sectionRef,
 }) => {
   const [dragOverLinkId, setDragOverLinkId] = useState<string | null>(null)
   const [dragOverSection, setDragOverSection] = useState(false)
-  const collapsed = Boolean(category.collapsed)
+  // 专注模式只显示当前分类，不允许折叠成空白
+  const collapsed = !hideHeader && Boolean(category.collapsed)
   const isAdding = addingCategoryId === category.id
 
   const handleSectionDragOver = (event: DragEvent<HTMLElement>) => {
@@ -83,6 +88,20 @@ const LinkSection: FC<LinkSectionProps> = ({
     if (sourceId) ops.onDropOnSection(sourceId, category.id)
   }
 
+  const titleBlock = (
+    <>
+      <span
+        className="link-section-icon"
+        style={category.color ? { color: category.color } : undefined}
+        aria-hidden="true"
+      >
+        {renderIcon(category.icon)}
+      </span>
+      <span className="link-section-title">{category.name}</span>
+      <span className="link-section-count">{links.length}</span>
+    </>
+  )
+
   const header = (
     <div className="link-section-header">
       <button
@@ -92,22 +111,25 @@ const LinkSection: FC<LinkSectionProps> = ({
         aria-expanded={!collapsed}
         title={collapsed ? '展开' : '折叠'}
       >
-        <DownOutlined className={`link-section-chevron ${collapsed ? 'collapsed' : ''}`} />
-        <span
-          className="link-section-icon"
-          style={category.color ? { background: category.color } : undefined}
-        >
-          {renderIcon(category.icon)}
-        </span>
-        <span className="link-section-title">{category.name}</span>
-        <span className="link-section-count">{links.length}</span>
+        <Icon name="chevron-down" size={13} className="link-section-chevron" />
+        {titleBlock}
+      </button>
+
+      <button
+        type="button"
+        className="link-section-action"
+        onClick={() => ops.onStartAdd(category.id)}
+        aria-label={`在“${category.name}”中新建链接`}
+        title="新建链接"
+      >
+        <Icon name="plus" size={14} />
       </button>
     </div>
   )
 
   return (
     <section
-      className={`link-section ${dragOverSection ? 'drag-over' : ''} ${collapsed ? 'collapsed' : ''}`}
+      className={`link-section ${dragOverSection ? 'drag-over' : ''} ${collapsed ? 'collapsed' : ''}`.trim()}
       ref={sectionRef}
       data-category-id={category.id}
       aria-label={`分类 ${category.name}`}
@@ -117,9 +139,9 @@ const LinkSection: FC<LinkSectionProps> = ({
     >
       {!hideHeader && (
         headerMenuItems && headerMenuItems.length > 0 ? (
-          <Dropdown menu={{ items: headerMenuItems }} trigger={['contextMenu']}>
+          <PopoverMenu items={headerMenuItems} trigger="contextmenu">
             {header}
-          </Dropdown>
+          </PopoverMenu>
         ) : header
       )}
 
@@ -139,7 +161,7 @@ const LinkSection: FC<LinkSectionProps> = ({
             ) : (
               <div
                 key={link.id}
-                className={`link-cell ${dragOverLinkId === link.id ? 'drag-over' : ''}`}
+                className={`link-cell ${dragOverLinkId === link.id ? 'drag-over' : ''}`.trim()}
                 onDragOver={event => {
                   event.preventDefault()
                   event.stopPropagation()
@@ -166,6 +188,8 @@ const LinkSection: FC<LinkSectionProps> = ({
                   isJustDropped={justDroppedLinkId === link.id}
                   health={ops.health[link.url]?.status ?? 'unknown'}
                   hotkey={showHotkeys && index < 9 ? index + 1 : undefined}
+                  titleTabIndex={rovingLinkId === undefined ? 0 : (rovingLinkId === link.id ? 0 : -1)}
+                  onTitleFocus={() => onTitleFocus?.(link.id)}
                   onOpen={ops.onOpenLink}
                   onTagClick={ops.onTagClick}
                   onDoubleClick={ops.onStartEdit}
@@ -190,10 +214,10 @@ const LinkSection: FC<LinkSectionProps> = ({
               onClick={() => ops.onStartAdd(category.id)}
               aria-label={`向“${category.name}”添加链接`}
             >
-              <span className="link-content">
-                <span className="link-icon"><PlusOutlined /></span>
-                <span className="link-title">添加链接</span>
+              <span className="add-link-card__tile" aria-hidden="true">
+                <Icon name="plus" size={13} />
               </span>
+              <span className="add-link-card__label">添加链接</span>
             </button>
           )}
         </div>

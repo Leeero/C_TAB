@@ -1,11 +1,19 @@
 .app-header {
+  flex: none;
+  /* 顶栏必须是独立层叠层：命令面板从搜索框向下溢出，
+     有壁纸时这里的 backdrop-filter 会创建层叠上下文，
+     没有 z-index 就会被后面的卡片盖住。 */
   position: relative;
-  z-index: 3;
+  z-index: 20;
+  /* 三栏网格：左右两栏等宽伸缩，中间的搜索框永远落在主区中轴（而不是偏右 16px） */
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 680px) minmax(0, 1fr);
+  grid-template-columns: minmax(max-content, 1fr) clamp(420px, 46vw, 1080px) minmax(max-content, 1fr);
   align-items: center;
-  gap: 16px;
-  padding: clamp(20px, 6vh, 56px) 24px 10px calc(24px + var(--dock-rail));
+  column-gap: 16px;
+  height: 62px;
+  padding: 0 26px;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
 }
 
 .app-header-clock {
@@ -14,80 +22,49 @@
 }
 
 .app-header-search {
+  display: flex;
+  justify-content: center;
   min-width: 0;
+}
+
+.app-header-search > * {
   width: 100%;
+  max-width: none;
 }
 
 .app-header-actions {
-  justify-self: end;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 2px;
+  justify-self: end;
 }
 
-.header-action {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 36px;
-  padding: 0 12px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
-  font-size: 13px;
-  cursor: pointer;
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
-  white-space: nowrap;
-}
-
-.header-action:hover,
-.header-action:focus-visible {
-  border-color: var(--accent);
+.app-header-actions .ui-btn.is-active {
   color: var(--accent);
+  background: var(--accent-soft);
 }
 
-.header-action.active {
-  border-color: var(--accent);
-  color: var(--accent);
-  background: rgba(var(--accent-rgb), 0.1);
-}
-
-@media (max-width: 1024px) {
+@media (max-width: 900px) {
   .app-header {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      'search search'
-      'clock actions';
-    gap: 8px 12px;
-    padding: 18px 16px 6px;
-  }
-
-  .app-header-search {
-    grid-area: search;
-  }
-
-  .app-header-clock {
-    grid-area: clock;
+    /* 平板：左右等宽弹性栏夹住居中的搜索框 */
+    grid-template-columns: minmax(0, 1fr) minmax(0, clamp(300px, 52vw, 520px)) minmax(0, 1fr);
+    gap: 10px;
+    padding: 0 16px;
+    height: 56px;
   }
 
   .app-header-actions {
-    grid-area: actions;
+    min-width: 0;
+  }
+
+  .app-header-clock {
+    min-width: 0;
   }
 }
 
 @media (max-width: 640px) {
+  /* 手机：搜索框占据两侧控件之间的全部剩余宽度 */
   .app-header {
-    padding: 14px 12px 4px;
-  }
-
-  .header-action {
-    padding: 0 10px;
-  }
-
-  .header-action-label {
-    display: none;
+    grid-template-columns: auto minmax(0, 1fr) auto;
   }
 }

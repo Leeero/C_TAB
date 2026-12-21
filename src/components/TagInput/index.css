@@ -1,17 +1,61 @@
-.tag-input-wrapper {
+.tag-input {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
   align-items: center;
-  padding: 2px 0;
+  gap: 6px;
+  min-height: 34px;
+  padding: 5px 8px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  transition: border-color var(--dur-1) var(--ease), box-shadow var(--dur-1) var(--ease);
 }
 
-.tag-input-wrapper .ant-tag {
-  border-radius: 6px;
-  font-size: 12px;
-  margin: 0;
+.tag-input:focus-within {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-ring);
 }
 
-.tag-input-field {
-  width: 130px;
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 4px 0 7px;
+  border-radius: var(--radius-xs);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: calc(11px * var(--ui-scale));
+  font-weight: 500;
+}
+
+.tag-chip__remove {
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 3px;
+  color: inherit;
+  opacity: 0.6;
+  cursor: pointer;
+}
+
+.tag-chip__remove:hover {
+  opacity: 1;
+  background: var(--accent-soft-strong);
+}
+
+.tag-input__field {
+  flex: 1;
+  min-width: 90px;
+  height: 22px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: calc(12px * var(--ui-scale));
+  color: var(--text);
+}
+
+.tag-input__field::placeholder {
+  color: var(--text-faint);
 }

@@ -1,7 +1,7 @@
-/* 滚动条 */
+/* ── 滚动条：细、低调，悬停加深 ─────────────────────── */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
 }
 
 ::-webkit-scrollbar-track {
@@ -9,34 +9,41 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--scrollbar-thumb);
-  border-radius: var(--radius-sm);
+  background: transparent;
+  border: 3px solid transparent;
+  border-radius: var(--radius-pill);
+  background-clip: content-box;
+  box-shadow: inset 0 0 0 10px var(--border-strong);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--border-strong);
+  box-shadow: inset 0 0 0 10px var(--text-faint);
 }
 
-/* Ant Design 细节对齐（配色交给 antd 的 algorithm + token） */
-.ant-modal .ant-modal-content {
-  border-radius: var(--radius-xl);
+/* ── 选中与焦点 ─────────────────────────────────────── */
+::selection {
+  background: var(--accent-soft-strong);
+  color: var(--text);
 }
 
-.ant-dropdown .ant-dropdown-menu {
-  border-radius: var(--radius-md);
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
 }
 
-.ant-message-notice-content {
-  border-radius: var(--radius-md);
+/* ── 打印/截屏时不吃掉背景 ──────────────────────────── */
+html {
+  -webkit-text-size-adjust: 100%;
 }
 
-@media (max-width: 768px) {
-  .ant-modal {
-    max-width: calc(100vw - 32px);
-    margin: 16px;
-  }
-
-  .ant-modal-content {
-    padding: 16px;
+/* ── 减少动效偏好 ───────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

@@ -1,20 +1,29 @@
 /*
- * 保留给 antd 组件的少量覆盖。
- * 深浅色不再用媒体查询：页面会在 <html> 上写 data-theme，
- * antd 自身通过 ConfigProvider 的 algorithm 切换主题。
+ * 组件已全部自研，这里只保留少量跨组件的排版细节。
+ * 深浅色由 <html data-theme> 决定，不再需要任何组件库算法。
  */
-.ant-modal .ant-modal-title {
-  font-weight: 500;
-}
 
-.ant-drawer .ant-drawer-header {
-  border-bottom-color: var(--border);
-}
-
-.ant-drawer .ant-drawer-body {
+/* 让抽屉与弹窗内的滚动条不挤压内容宽度 */
+.ui-drawer__content,
+.ui-dialog__body {
   scrollbar-gutter: stable;
 }
 
-.ant-popover .ant-popover-inner {
-  border-radius: var(--radius-md);
+/* 菜单内的图标与文字基线对齐 */
+.ui-menu__item > svg {
+  flex: none;
+  color: var(--text-tertiary);
+}
+
+.ui-menu__item--danger > svg {
+  color: var(--danger);
+}
+
+.ui-menu__item:hover > svg {
+  color: inherit;
+}
+
+/* 抽屉里的表单行不再额外加外边距 */
+.ui-panel + .ui-section-label {
+  margin-top: 24px;
 }

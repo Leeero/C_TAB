@@ -182,6 +182,37 @@ describe('SearchBox / 命令面板键盘行为', () => {
     expect(run).toHaveBeenCalledTimes(1)
     expect(onWebSearch).not.toHaveBeenCalled()
   })
+
+  it('命令面板：选项带 id，combobox 通过 aria-activedescendant 指向选中项，选项内不嵌套按钮', () => {
+    const onToggleDock = vi.fn()
+    render(
+      <SearchBox
+        searchText="git"
+        onSearchTextChange={vi.fn()}
+        onWebSearch={vi.fn()}
+        onSelectEngine={vi.fn()}
+        engineId="google"
+        customEngines={[]}
+        links={links}
+        categories={categories}
+        onOpenLink={vi.fn()}
+        onToggleDock={onToggleDock}
+      />,
+    )
+    const input = getInput()
+    fireEvent.focus(input)
+    const options = screen.getAllByRole('option')
+    expect(options.every(option => option.id)).toBe(true)
+    expect(document.querySelectorAll('[role="option"] button')).toHaveLength(0)
+    expect(screen.getByRole('group', { name: '匹配链接' })).toBeInTheDocument()
+    fireEvent.keyDown(input, { key: 'ArrowDown' })
+    expect(input.getAttribute('aria-activedescendant')).toBe(options[0].id)
+    expect(options[0]).toHaveAttribute('aria-selected', 'true')
+    // 固定按钮是选项的兄弟节点，点击不会触发打开
+    const dock = screen.getAllByRole('button', { name: /^(固定|取消固定)/ })[0]
+    fireEvent.click(dock)
+    expect(onToggleDock).toHaveBeenCalledTimes(1)
+  })
 })
 
 describe('ImportDialog 取消与确认', () => {

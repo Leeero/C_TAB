@@ -1,56 +1,101 @@
 /*
- * 设计 token：颜色 / 圆角 / 阴影 / 模糊。
- * 强调色（--accent*）由 JS 根据 settings.accent 写到 <html> 上；
- * 主题由 <html data-theme="light|dark"> 决定（跟随系统时由 JS 解析）。
+ * 设计 token（v1 · 静默工作台）
+ * - 强调色由 applyTheme() 写到 <html> 的内联变量上
+ * - 深浅色由 <html data-theme="light|dark"> 决定
+ * - 密度由容器上的 data-density="compact|standard|tile|list" 决定，
+ *   只改三个网格变量，不改字号
  */
 :root {
   /* accent（JS 覆盖） */
-  --accent: #1890ff;
-  --accent-rgb: 24, 144, 255;
-  --accent-hover: #40a9ff;
-  --accent-active: #096dd9;
+  --accent: #3a5bc7;
+  --accent-rgb: 58, 91, 199;
+  --accent-hover: #4b6cd8;
+  --accent-active: #2c489f;
+  --accent-soft: rgba(58, 91, 199, 0.09);
+  --accent-soft-strong: rgba(58, 91, 199, 0.16);
+  --accent-ink: #2b459c;
+  --accent-contrast: #ffffff;
 
-  /* surfaces */
-  --bg: #f0f2f5;
-  --surface: rgba(255, 255, 255, 0.86);
-  --surface-solid: #ffffff;
-  --surface-hover: rgba(255, 255, 255, 0.96);
-  --surface-muted: rgba(0, 0, 0, 0.04);
-  --icon-bg: rgba(255, 255, 255, 0.9);
-  --border: rgba(0, 0, 0, 0.08);
-  --border-strong: rgba(0, 0, 0, 0.16);
-  --scrollbar-thumb: rgba(0, 0, 0, 0.2);
+  /* surfaces：纸感中性，暖白不做纯白 */
+  --bg: #f6f6f3;
+  --page-bg: var(--bg);
+  --surface: #ffffff;
+  --surface-2: #fafaf7;
+  --surface-3: #f1f1ec;
+  --surface-muted: #f4f4ef;
+  --surface-hover: #ffffff;
+  --icon-bg: #f1f1ec;
 
-  /* text */
-  --text: #1f1f1f;
-  --text-secondary: #595959;
-  --text-tertiary: #8c8c8c;
+  /* 发丝线：唯一的分层手段 */
+  --border: #e7e6e0;
+  --border-strong: #d6d5ce;
+  --border-faint: #efeee9;
 
-  /* status */
-  --danger: #ff4d4f;
-  --danger-rgb: 255, 77, 79;
-  --warning: #faad14;
+  /* 文字 */
+  --text: #17181a;
+  --text-secondary: #5b5f66;
+  /* tertiary 用于可读的次级信息：在 bg / surface / surface-3 上都 ≥ 4.5:1 */
+  --text-tertiary: #666b73;
+  /* faint 仅作装饰（点、分隔、图标底线），不承载正文 */
+  --text-faint: #b5b9bf;
 
-  /* shape & depth */
-  --radius-sm: 6px;
+  /* 语义色 */
+  --danger: #c2453d;
+  --danger-rgb: 194, 69, 61;
+  --danger-hover: #d0554d;
+  --danger-soft: #fbeeed;
+  --danger-ink: #a13630;
+  --danger-contrast: #ffffff;
+  --warning: #a9711a;
+  --warning-rgb: 169, 113, 26;
+  --warning-soft: #fbf3e3;
+  --warning-ink: #8a5b12;
+  --success: #2c7a58;
+  --success-soft: #eaf4ee;
+
+  /* 形状 */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
   --radius-md: 10px;
   --radius-lg: 14px;
-  --radius-xl: 20px;
+  --radius-xl: 18px;
+  --radius-2xl: 22px;
   --radius-pill: 999px;
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
-  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.08);
-  --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.12);
-  --glass-blur: 16px;
 
-  /* legacy aliases（旧组件仍在引用） */
+  /* 深度：静止表面不用阴影 */
+  --shadow-sm: 0 1px 2px rgba(20, 21, 24, 0.05);
+  --shadow-md: 0 2px 6px rgba(20, 21, 24, 0.05), 0 14px 30px -18px rgba(20, 21, 24, 0.22);
+  --shadow-lg: 0 4px 12px rgba(20, 21, 24, 0.06), 0 32px 64px -28px rgba(20, 21, 24, 0.3);
+  --shadow-ring: 0 0 0 3px rgba(var(--accent-rgb), 0.26);
+  --glass-blur: 14px;
+
+  /* 动效 */
+  --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --dur-1: 110ms;
+  --dur-2: 170ms;
+  --dur-3: 240ms;
+
+  /* 界面字号缩放（设置 → 外观 → 界面字号） */
+  --ui-scale: 1;
+
+  /* 字体 */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* 滚动条 */
+  --scrollbar-thumb: rgba(0, 0, 0, 0.18);
+
+  /* 兼容旧类名（逐步清理） */
   --text-color: var(--text);
   --text-color-secondary: var(--text-secondary);
   --border-color: var(--border);
   --background-color: var(--bg);
-  --component-background: var(--surface-solid);
+  --component-background: var(--surface);
   --primary-color: var(--accent);
   --primary-color-hover: var(--accent-hover);
   --primary-color-active: var(--accent-active);
+  --radius-xxl: 26px;
   --border-radius-sm: var(--radius-sm);
   --border-radius-md: var(--radius-md);
   --border-radius-lg: var(--radius-lg);
@@ -63,21 +108,82 @@
 }
 
 :root[data-theme='dark'] {
-  --bg: #141414;
-  --surface: rgba(30, 30, 30, 0.86);
-  --surface-solid: #1f1f1f;
-  --surface-hover: rgba(48, 48, 48, 0.95);
-  --surface-muted: rgba(255, 255, 255, 0.06);
-  --icon-bg: rgba(255, 255, 255, 0.1);
-  --border: rgba(255, 255, 255, 0.1);
-  --border-strong: rgba(255, 255, 255, 0.2);
-  --scrollbar-thumb: rgba(255, 255, 255, 0.2);
+  color-scheme: dark;
 
-  --text: rgba(255, 255, 255, 0.88);
-  --text-secondary: rgba(255, 255, 255, 0.62);
-  --text-tertiary: rgba(255, 255, 255, 0.45);
+  --accent-soft: rgba(111, 139, 255, 0.12);
+  --accent-soft-strong: rgba(111, 139, 255, 0.2);
+  --accent-ink: #9cb0ff;
+  --accent-contrast: #ffffff;
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
-  --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.5);
+  --bg: #0f1012;
+  --surface: #17181b;
+  --surface-2: #1b1d21;
+  --surface-3: #212328;
+  --surface-muted: #14151a;
+  --surface-hover: #1e2025;
+  --icon-bg: #212328;
+
+  --border: #262930;
+  --border-strong: #33373f;
+  --border-faint: #1e2126;
+
+  --text: #eceef1;
+  --text-secondary: #a2a7ae;
+  --text-tertiary: #8a9099;
+  --text-faint: #565c64;
+
+  --danger: #e07068;
+  --danger-rgb: 224, 112, 104;
+  --danger-hover: #ea8078;
+  --danger-soft: #2a1a1a;
+  --danger-ink: #f0908a;
+  --danger-contrast: #0e1014;
+  --warning: #d6a44a;
+  --warning-rgb: 214, 164, 74;
+  --warning-soft: #241f13;
+  --warning-ink: #e2bb74;
+  --success: #5bbd93;
+  --success-soft: #14231d;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.4), 0 18px 36px -20px rgba(0, 0, 0, 0.7);
+  --shadow-lg: 0 4px 14px rgba(0, 0, 0, 0.45), 0 36px 72px -30px rgba(0, 0, 0, 0.8);
+  --shadow-ring: 0 0 0 3px rgba(var(--accent-rgb), 0.34);
+  --scrollbar-thumb: rgba(255, 255, 255, 0.18);
+}
+
+/* 字号档位：只缩放文字，不动控件尺寸 */
+[data-ui-scale='sm'] {
+  --ui-scale: 0.94;
+}
+
+[data-ui-scale='lg'] {
+  --ui-scale: 1.15;
+}
+
+/* 密度：三个变量驱动全部网格 */
+[data-density='compact'] {
+  --card-min: calc(150px * var(--ui-scale, 1));
+  --card-h: calc(46px * var(--ui-scale, 1));
+  --grid-gap: 7px;
+}
+
+[data-density='standard'] {
+  /* 卡片随字号一起放大，避免「字变大、标题被截断」 */
+  --card-min: calc(220px * var(--ui-scale, 1));
+  --card-h: calc(60px * var(--ui-scale, 1));
+  --grid-gap: 10px;
+}
+
+/* 磁贴：大图标方格（正方形由 App.css 的 aspect-ratio 保证），尺寸随字号档位缩放 */
+[data-density='tile'] {
+  --card-min: calc(132px * var(--ui-scale, 1));
+  --card-h: calc(132px * var(--ui-scale, 1));
+  --grid-gap: 12px;
+}
+
+[data-density='list'] {
+  --card-min: 100%;
+  --card-h: 44px;
+  --grid-gap: 5px;
 }

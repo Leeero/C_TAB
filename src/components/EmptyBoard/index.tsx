@@ -1,5 +1,5 @@
 import type { FC } from 'react'
-import { AppstoreOutlined, PlusOutlined } from '@ant-design/icons'
+import { Button, Icon } from '../../ui'
 import './index.css'
 
 interface EmptyBoardProps {
@@ -13,7 +13,7 @@ interface EmptyBoardProps {
   tip?: string
 }
 
-/** 空状态引导卡片 */
+/** 空状态引导卡片：图标瓦片 + 一句解释 + 两个动作 */
 const EmptyBoard: FC<EmptyBoardProps> = ({
   title,
   description,
@@ -26,17 +26,20 @@ const EmptyBoard: FC<EmptyBoardProps> = ({
 }) => {
   return (
     <div className="empty-board">
-      <div className="empty-board-icon"><AppstoreOutlined /></div>
+      <div className="empty-board-icon">
+        <Icon name="folder" size={22} />
+      </div>
       <div className="empty-board-title">{title}</div>
       <div className="empty-board-desc">{description}</div>
       <div className="empty-board-actions">
-        <button type="button" className="empty-action empty-action-primary" onClick={onPrimary}>
-          <PlusOutlined /> {primaryLabel}
-        </button>
+        <Button variant="primary" onClick={onPrimary}>
+          <Icon name="plus" size={14} />
+          {primaryLabel}
+        </Button>
         {secondaryLabel && onSecondary && (
-          <button type="button" className="empty-action" onClick={onSecondary} disabled={busy}>
+          <Button onClick={onSecondary} disabled={busy}>
             {busy ? '读取书签中…' : secondaryLabel}
-          </button>
+          </Button>
         )}
       </div>
       {tip && <div className="empty-board-tip">{tip}</div>}

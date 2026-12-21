@@ -1,5 +1,8 @@
+import { DEFAULT_ACCENT } from '../../utils/theme'
 import type {
   BackgroundSettings,
+  ContentWidth,
+  UiScale,
   Category,
   DbV3,
   Density,
@@ -19,7 +22,9 @@ export const HEALTH_KEY = 'ctab_link_health'
 export const LAST_CATEGORY_KEY = 'ctab_last_category'
 export const TRASH_TTL = 30 * 24 * 60 * 60 * 1000
 export const MAX_TRASH_ENTRIES = 300
-export const DEFAULT_ACCENT = '#1890ff'
+
+/* 强调色默认值只在 utils/theme 里定义一次，避免两处漂移 */
+export { DEFAULT_ACCENT } from '../../utils/theme'
 
 const HEX_RE = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/
 
@@ -38,6 +43,8 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: 'system',
   accent: DEFAULT_ACCENT,
   density: 'standard',
+  contentWidth: 'full',
+  uiScale: 'md',
   focusMode: false,
   showClock: false,
 }
@@ -195,7 +202,13 @@ function normalizeBackground(raw: unknown): BackgroundSettings {
 export function normalizeSettings(raw: unknown): Settings {
   const source = isRecord(raw) ? raw : {}
   const theme: ThemeMode = source.theme === 'light' || source.theme === 'dark' ? source.theme : 'system'
-  const density: Density = source.density === 'compact' || source.density === 'list' ? source.density : 'standard'
+  const density: Density =
+    source.density === 'compact' || source.density === 'tile' || source.density === 'list'
+      ? source.density
+      : 'standard'
+  const contentWidth: ContentWidth =
+    source.contentWidth === 'wide' || source.contentWidth === 'narrow' ? source.contentWidth : 'full'
+  const uiScale: UiScale = source.uiScale === 'sm' || source.uiScale === 'lg' ? source.uiScale : 'md'
   const rawAccent = typeof source.accent === 'string' ? source.accent.trim() : ''
   return {
     searchEngine: typeof source.searchEngine === 'string' && source.searchEngine.trim()
@@ -206,6 +219,8 @@ export function normalizeSettings(raw: unknown): Settings {
     theme,
     accent: HEX_RE.test(rawAccent) ? rawAccent : DEFAULT_ACCENT,
     density,
+    contentWidth,
+    uiScale,
     focusMode: Boolean(source.focusMode),
     showClock: Boolean(source.showClock),
   }

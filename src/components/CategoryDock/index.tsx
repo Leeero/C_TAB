@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import type { DragEvent, FC } from 'react'
-import { Dropdown } from 'antd'
-import type { MenuProps } from 'antd'
-import { PlusOutlined } from '@ant-design/icons'
+import { Icon, PopoverMenu } from '../../ui'
+import type { MenuItem } from '../../ui'
 import type { Category } from '../../types'
 import { renderIcon } from '../../utils/iconUtils'
 import './index.css'
@@ -12,12 +11,13 @@ interface CategoryDockProps {
   activeCategoryId: string
   onSelectCategory: (id: string) => void
   onAddCategory: () => void
-  getCategoryMenuItems: (category: Category) => MenuProps['items']
+  getCategoryMenuItems: (category: Category) => MenuItem[]
   onDropLinkToCategory?: (linkId: string, targetCategoryId: string) => void
 }
 
 /**
- * 左侧竖排导航（≥1025px 固定在视口左边缘）；窄屏自动变成顶部横向可滚动 chips。
+ * 分类轨道：桌面端是整列高度的竖轨（图标 + 文字，选中态白底 + 左侧强调条）；
+ * ≤900px 变成顶部横向 chips，可左右滚动。
  * 总览模式下 activeCategoryId 跟随滚动位置（scroll-spy）。
  */
 const CategoryDock: FC<CategoryDockProps> = ({
@@ -47,57 +47,55 @@ const CategoryDock: FC<CategoryDockProps> = ({
 
   return (
     <nav className="category-dock" aria-label="分类导航">
-      <div className="category-dock-content">
-        <div className="category-list">
-          {categories.map(category => {
-            const menuItems = getCategoryMenuItems(category)
-            const isDragOver = dragOverCategoryId === category.id
-            const active = activeCategoryId === category.id
-            const button = (
-              <button
-                type="button"
-                className={`category-item ${active ? 'active' : ''} ${isDragOver ? 'drag-over' : ''}`}
-                onClick={() => onSelectCategory(category.id)}
-                title={category.name}
-                aria-current={active ? 'true' : undefined}
-                onDragOver={event => handleCategoryDragOver(event, category.id)}
-                onDragLeave={() => setDragOverCategoryId(null)}
-                onDrop={event => handleCategoryDrop(event, category.id)}
+      <div className="category-list">
+        {categories.map(category => {
+          const menuItems = getCategoryMenuItems(category)
+          const isDragOver = dragOverCategoryId === category.id
+          const active = activeCategoryId === category.id
+          const button = (
+            <button
+              type="button"
+              className={`category-item ${active ? 'active' : ''} ${isDragOver ? 'drag-over' : ''}`.trim()}
+              onClick={() => onSelectCategory(category.id)}
+              title={category.name}
+              aria-current={active ? 'true' : undefined}
+              onDragOver={event => handleCategoryDragOver(event, category.id)}
+              onDragLeave={() => setDragOverCategoryId(null)}
+              onDrop={event => handleCategoryDrop(event, category.id)}
+            >
+              <span
+                className="category-item__icon"
+                style={category.color ? { color: category.color } : undefined}
+                aria-hidden="true"
               >
-                <span
-                  className="category-icon"
-                  style={category.color ? {
-                    background: category.color,
-                    boxShadow: `0 2px 8px ${category.color}40`,
-                  } : undefined}
-                >
-                  {renderIcon(category.icon)}
-                </span>
-                <span className="category-name">{category.name}</span>
-              </button>
-            )
+                {renderIcon(category.icon)}
+              </span>
+              <span className="category-item__name">{category.name}</span>
+            </button>
+          )
 
-            return menuItems && menuItems.length > 0 ? (
-              <Dropdown key={category.id} menu={{ items: menuItems }} trigger={['contextMenu']} placement="bottomLeft">
-                {button}
-              </Dropdown>
-            ) : (
-              <div key={category.id}>{button}</div>
-            )
-          })}
-        </div>
-
-        <button
-          type="button"
-          className="dock-action-btn add-category-btn"
-          onClick={onAddCategory}
-          title="新建分类"
-          aria-label="新建分类"
-        >
-          <PlusOutlined />
-          <span className="dock-action-label">分类</span>
-        </button>
+          return (
+            <div key={category.id} className="category-slot">
+              {menuItems && menuItems.length > 0 ? (
+                <PopoverMenu items={menuItems} trigger="contextmenu">
+                  {button}
+                </PopoverMenu>
+              ) : button}
+            </div>
+          )
+        })}
       </div>
+
+      <button
+        type="button"
+        className="category-add"
+        onClick={onAddCategory}
+        title="新建分类"
+        aria-label="新建分类"
+      >
+        <Icon name="plus" size={14} />
+        <span className="category-add__label">分类</span>
+      </button>
     </nav>
   )
 }

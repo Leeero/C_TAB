@@ -305,6 +305,11 @@ describe('新字段默认值', () => {
     expect(db.settings.background.blur).toBe(0)
   })
 
+  it('磁贴密度被保留，不会被回退成标准', () => {
+    const db = normalizeDb({ settings: { density: 'tile' } })
+    expect(db.settings.density).toBe('tile')
+  })
+
   it('丢弃结构不合法的回收站条目', () => {
     const db = normalizeDb({
       trash: [

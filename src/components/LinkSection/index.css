@@ -1,85 +1,153 @@
+/*
+ * 分类分区：标题 13/600 + 计数 11，右侧操作默认隐藏，悬停整节淡入。
+ * 网格（.links-grid）与单元格（.link-cell）由 App.css 按密度 token 控制。
+ */
 .link-section {
   scroll-margin-top: 12px;
   border-radius: var(--radius-xl);
-  transition: background 0.15s ease, box-shadow 0.15s ease;
+  transition: background var(--dur-1) var(--ease), box-shadow var(--dur-1) var(--ease);
 }
 
 .link-section + .link-section {
-  margin-top: 18px;
+  margin-top: 26px;
 }
 
 .link-section.drag-over {
-  background: rgba(var(--accent-rgb), 0.06);
-  box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.35);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent-soft-strong);
 }
 
 .link-section-header {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 4px 4px 10px;
+  gap: 6px;
+  /* 间距用 margin 放在标题容器外：无壁纸时是留白，有壁纸时是标题胶囊到卡片的间隔 */
+  padding: 0 2px;
+  margin-bottom: 10px;
 }
 
 .link-section-toggle {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 4px 8px;
+  gap: 7px;
+  min-width: 0;
+  padding: 3px 7px 3px 4px;
   border-radius: var(--radius-md);
   color: var(--text);
-  font-size: 14px;
+  font-size: calc(13px * var(--ui-scale));
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.15s ease;
+  transition: background var(--dur-1) var(--ease);
 }
 
 .link-section-toggle:hover,
 .link-section-toggle:focus-visible {
-  background: var(--surface-muted);
+  background: var(--surface-2);
+}
+
+.link-section-toggle--static {
+  cursor: default;
+}
+
+.link-section-toggle--static:hover {
+  background: transparent;
 }
 
 .link-section-chevron {
-  font-size: 10px;
+  flex: none;
   color: var(--text-tertiary);
-  transition: transform 0.2s ease;
+  transition: transform var(--dur-2) var(--ease);
 }
 
-.link-section-chevron.collapsed {
+.link-section.collapsed .link-section-chevron {
   transform: rotate(-90deg);
 }
 
 .link-section-icon {
-  width: 24px;
-  height: 24px;
-  border-radius: 7px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 13px;
-  color: #fff;
-  background: linear-gradient(135deg, var(--accent), var(--accent-active));
-  flex-shrink: 0;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-xs);
+  background: var(--surface-3);
+  color: var(--text-secondary);
+}
+
+.link-section-icon svg {
+  width: 13px;
+  height: 13px;
 }
 
 .link-section-title {
+  max-width: 320px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 320px;
 }
 
 .link-section-count {
-  font-size: 12px;
+  flex: none;
+  font-size: calc(11px * var(--ui-scale));
   font-weight: 400;
   color: var(--text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 右侧操作：默认不可见，悬停/聚焦整节时淡入 */
+.link-section-action {
+  margin-left: auto;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-xs);
+  border: 1px solid transparent;
+  color: var(--text-tertiary);
+  opacity: 0;
+  transition: opacity var(--dur-1) var(--ease), color var(--dur-1) var(--ease),
+    background var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease);
+}
+
+.link-section:hover .link-section-action,
+.link-section:focus-within .link-section-action,
+.link-section-action:focus-visible {
+  opacity: 1;
+}
+
+.link-section-action:hover,
+.link-section-action:focus-visible {
+  background: var(--surface-2);
+  border-color: var(--border);
+  color: var(--text);
 }
 
 .link-section.collapsed .link-section-header {
-  padding-bottom: 4px;
+  margin-bottom: 0;
+}
+
+/* 添加链接卡内部（.add-link-card 本体由 App.css 提供） */
+.add-link-card__tile {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-3);
+  color: inherit;
+}
+
+.add-link-card__label {
+  font-size: calc(12px * var(--ui-scale));
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 @media (max-width: 640px) {
   .link-section-title {
-    max-width: 200px;
+    max-width: 180px;
   }
 }

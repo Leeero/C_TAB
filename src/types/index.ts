@@ -1,5 +1,9 @@
 export type ThemeMode = 'system' | 'light' | 'dark'
-export type Density = 'compact' | 'standard' | 'list'
+export type Density = 'compact' | 'standard' | 'tile' | 'list'
+/** 内容区最大宽度：full 跟随视口 / wide 1680 / narrow 1440 */
+export type ContentWidth = 'full' | 'wide' | 'narrow'
+/** 界面字号档位：sm 略小 / md 标准 / lg 大 */
+export type UiScale = 'sm' | 'md' | 'lg'
 
 export interface Category {
   id: string
@@ -73,6 +77,10 @@ export interface Settings {
   /** 强调色（hex） */
   accent: string
   density: Density
+  /** 内容区最大宽度，默认全宽 */
+  contentWidth: ContentWidth
+  /** 界面字号档位 */
+  uiScale: UiScale
   /** true = 专注模式（只显示选中分类），false = 总览模式 */
   focusMode: boolean
   showClock: boolean

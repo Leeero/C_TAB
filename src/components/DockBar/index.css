@@ -1,3 +1,6 @@
+/*
+ * 底栏：居中浮动胶囊，半透明 --surface + blur(12px)，36×36 图标。
+ */
 .dock-bar {
   position: relative;
   z-index: 2;
@@ -8,17 +11,17 @@
 
 .dock-content {
   display: flex;
-  gap: 8px;
-  padding: 8px 10px;
+  align-items: center;
+  gap: 6px;
   max-width: 100%;
+  padding: 6px;
   overflow-x: auto;
-  background: var(--surface);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  border-radius: var(--radius-xl);
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  background: color-mix(in oklab, var(--surface) 82%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   box-shadow: var(--shadow-md);
-  pointer-events: auto;
   scrollbar-width: none;
 }
 
@@ -27,53 +30,84 @@
 }
 
 .dock-cell {
-  flex-shrink: 0;
-  border-radius: 12px;
+  flex: none;
+  display: flex;
+  border-radius: var(--radius-md);
 }
 
 .dock-item {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--icon-bg);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-  box-shadow: var(--shadow-sm);
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-md);
+  background: var(--surface-3);
+  color: var(--text-secondary);
   cursor: pointer;
-}
-
-.dock-icon {
-  width: 26px;
-  height: 26px;
-  object-fit: contain;
-}
-
-.dock-icon-fallback {
-  font-size: 20px;
-  color: var(--text-tertiary);
+  transition: transform var(--dur-2) var(--ease), background var(--dur-1) var(--ease),
+    color var(--dur-1) var(--ease), box-shadow var(--dur-2) var(--ease);
 }
 
 .dock-item:hover,
 .dock-item:focus-visible {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-md);
+  transform: translateY(-4px);
+  background: var(--surface-2);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+}
+
+.dock-icon {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.dock-icon-fallback {
+  color: var(--text-tertiary);
+}
+
+.dock-item:hover .dock-icon-fallback,
+.dock-item:focus-visible .dock-icon-fallback {
+  color: var(--text-secondary);
 }
 
 @media (max-width: 640px) {
   .dock-content {
-    padding: 6px;
-    gap: 6px;
+    padding: 4px;
+    gap: 3px;
   }
 
   .dock-item {
-    width: 38px;
-    height: 38px;
+    width: 32px;
+    height: 32px;
   }
 
   .dock-icon {
-    width: 22px;
-    height: 22px;
+    width: 18px;
+    height: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dock-item {
+    transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
+  }
+
+  .dock-item:hover,
+  .dock-item:focus-visible {
+    transform: none;
+  }
+}
+
+/* 超宽屏：底栏与卡片同步放大一档，避免在 2K/4K 上显得零碎 */
+@media (min-width: 2000px) {
+  .dock-item {
+    width: 46px;
+    height: 46px;
+  }
+
+  .dock-icon {
+    width: 26px;
+    height: 26px;
   }
 }

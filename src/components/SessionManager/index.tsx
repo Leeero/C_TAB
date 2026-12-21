@@ -1,14 +1,6 @@
 import { useRef, useState } from 'react'
 import type { FC } from 'react'
-import { Modal, Input, Button, Space, Tooltip, Empty, Popconfirm, message } from 'antd'
-import {
-  SaveOutlined,
-  FolderOpenOutlined,
-  DeleteOutlined,
-  EditOutlined,
-  ChromeOutlined,
-  ClockCircleOutlined,
-} from '@ant-design/icons'
+import { Button, Dialog, Empty, Icon, Input, Tooltip, useConfirm, useToast } from '../../ui'
 import type { TabSession } from '../../types'
 import { mutate, useDb } from '../../shared/db/client'
 import { genId } from '../../shared/db/schema'
@@ -22,10 +14,17 @@ interface SessionManagerProps {
   onClose: () => void
 }
 
+const formatTime = (ts: number) => {
+  const d = new Date(ts)
+  const pad = (n: number) => n.toString().padStart(2, '0')
+  return `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
 const SessionManager: FC<SessionManagerProps> = ({ open, onClose }) => {
   const db = useDb()
   const sessions = db?.sessions ?? []
-  const [messageApi, contextHolder] = message.useMessage()
+  const toast = useToast()
+  const confirm = useConfirm()
   const [isCreating, setIsCreating] = useState(false)
   const [newSessionName, setNewSessionName] = useState('')
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -48,16 +47,15 @@ const SessionManager: FC<SessionManagerProps> = ({ open, onClose }) => {
   const handleCreate = () => {
     const name = newSessionName.trim()
     if (!name) {
-      messageApi.warning('请输入会话名称')
+      toast.show('请输入会话名称')
       return
     }
     void runExclusive(async () => {
       try {
-        // 可选权限：拒绝时仍然保存标签页，只是不保留标签组
         await ensurePermission('tabGroups')
         const tabs = await captureCurrentWindowTabs()
         if (tabs.length === 0) {
-          messageApi.warning('当前窗口没有可保存的网页标签页')
+          toast.show('当前窗口没有可保存的网页标签页')
           return
         }
         const now = Date.now()
@@ -67,10 +65,10 @@ const SessionManager: FC<SessionManagerProps> = ({ open, onClose }) => {
         })
         setNewSessionName('')
         setIsCreating(false)
-        messageApi.success(`已保存 ${tabs.length} 个标签页`)
+        toast.show(`已保存 ${tabs.length} 个标签页`)
       } catch (error) {
         console.error('C_TAB: 保存会话失败', error)
-        messageApi.error('保存会话失败')
+        toast.show('保存会话失败')
       }
     })
   }
@@ -80,11 +78,11 @@ const SessionManager: FC<SessionManagerProps> = ({ open, onClose }) => {
       try {
         await ensurePermission('tabGroups')
         const count = await restoreSession(session)
-        messageApi.success(`已在新窗口恢复 ${count} 个标签页`)
+        toast.show(`已在新窗口恢复 ${count} 个标签页`)
         onClose()
       } catch (error) {
         console.error('C_TAB: 恢复会话失败', error)
-        messageApi.error('恢复会话失败')
+        toast.show('恢复会话失败')
       }
     })
   }
@@ -95,50 +93,55 @@ const SessionManager: FC<SessionManagerProps> = ({ open, onClose }) => {
     void mutate({ type: 'session/rename', id, name })
       .then(() => {
         setEditingId(null)
-        messageApi.success('重命名成功')
+        toast.show('重命名成功')
       })
-      .catch(() => messageApi.error('重命名失败'))
+      .catch(() => toast.show('重命名失败'))
   }
 
-  const handleDelete = (id: string) => {
+  const handleDelete = async (id: string) => {
+    const ok = await confirm({
+      title: '确认删除此会话？',
+      description: '删除后无法恢复。',
+      confirmLabel: '删除',
+      danger: true,
+    })
+    if (!ok) return
     void mutate({ type: 'session/delete', id })
-      .then(() => messageApi.success('已删除'))
-      .catch(() => messageApi.error('删除失败'))
-  }
-
-  const formatTime = (ts: number) => {
-    const d = new Date(ts)
-    const pad = (n: number) => n.toString().padStart(2, '0')
-    return `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`
+      .then(() => toast.show('已删除'))
+      .catch(() => toast.show('删除失败'))
   }
 
   return (
-    <>
-      {contextHolder}
-      <Modal
-        title={<><SaveOutlined /> 标签页会话</>}
-        open={open}
-        onCancel={onClose}
-        footer={null}
-        width={520}
-        className="session-manager"
-      >
+    <Dialog open={open} onClose={onClose} title="标签页会话" width={560}>
+      <div className="session-manager">
         <div className="session-create">
           {isCreating ? (
-            <Space.Compact style={{ width: '100%' }}>
+            <div className="session-create-row">
               <Input
                 placeholder="输入会话名称（如：工作项目A）"
                 value={newSessionName}
-                onChange={event => setNewSessionName(event.target.value)}
-                onPressEnter={handleCreate}
                 maxLength={30}
                 autoFocus
+                onChange={event => setNewSessionName(event.target.value)}
+                onKeyDown={event => {
+                  if (event.key === 'Enter') handleCreate()
+                }}
               />
-              <Button type="primary" onClick={handleCreate} loading={busy}>保存</Button>
-              <Button onClick={() => { setIsCreating(false); setNewSessionName('') }}>取消</Button>
-            </Space.Compact>
+              <Button variant="primary" loading={busy} onClick={handleCreate}>
+                保存
+              </Button>
+              <Button
+                onClick={() => {
+                  setIsCreating(false)
+                  setNewSessionName('')
+                }}
+              >
+                取消
+              </Button>
+            </div>
           ) : (
-            <Button type="dashed" block icon={<SaveOutlined />} onClick={() => setIsCreating(true)}>
+            <Button block onClick={() => setIsCreating(true)}>
+              <Icon name="save" size={14} />
               保存当前窗口标签页
             </Button>
           )}
@@ -148,29 +151,40 @@ const SessionManager: FC<SessionManagerProps> = ({ open, onClose }) => {
 
         <div className="session-list">
           {sessions.length === 0 ? (
-            <Empty description="暂无保存的会话" image={Empty.PRESENTED_IMAGE_SIMPLE} />
+            <Empty title="暂无保存的会话" description="保存当前窗口的标签页，之后可以一键恢复。" icon="history" />
           ) : (
             sessions.map(session => (
               <div key={session.id} className="session-item">
                 <div className="session-info">
                   {editingId === session.id ? (
-                    <Space.Compact style={{ width: '100%' }}>
+                    <div className="session-create-row">
                       <Input
-                        size="small"
                         value={editName}
-                        onChange={event => setEditName(event.target.value)}
-                        onPressEnter={() => handleRename(session.id)}
                         autoFocus
+                        onChange={event => setEditName(event.target.value)}
+                        onKeyDown={event => {
+                          if (event.key === 'Enter') handleRename(session.id)
+                        }}
                       />
-                      <Button size="small" type="primary" onClick={() => handleRename(session.id)}>确定</Button>
-                      <Button size="small" onClick={() => setEditingId(null)}>取消</Button>
-                    </Space.Compact>
+                      <Button variant="primary" size="sm" onClick={() => handleRename(session.id)}>
+                        确定
+                      </Button>
+                      <Button size="sm" onClick={() => setEditingId(null)}>
+                        取消
+                      </Button>
+                    </div>
                   ) : (
                     <>
                       <div className="session-name">{session.name}</div>
                       <div className="session-meta">
-                        <span><ChromeOutlined /> {session.tabs.length} 个标签页</span>
-                        <span><ClockCircleOutlined /> {formatTime(session.createdAt)}</span>
+                        <span className="session-meta-item">
+                          <Icon name="globe" size={12} />
+                          {session.tabs.length} 个标签页
+                        </span>
+                        <span className="session-meta-item">
+                          <Icon name="clock" size={12} />
+                          {formatTime(session.createdAt)}
+                        </span>
                       </div>
                       <div className="session-preview">
                         {session.tabs.slice(0, 4).map((tab, index) => (
@@ -191,43 +205,55 @@ const SessionManager: FC<SessionManagerProps> = ({ open, onClose }) => {
                     </>
                   )}
                 </div>
+
                 {editingId !== session.id && (
                   <div className="session-actions">
-                    <Tooltip title="在新窗口恢复会话">
+                    <Tooltip content="在新窗口恢复会话">
                       <Button
-                        type="primary"
-                        size="small"
-                        icon={<FolderOpenOutlined />}
+                        variant="primary"
+                        size="sm"
+                        iconOnly
                         loading={busy}
-                        disabled={busy}
                         onClick={() => handleRestore(session)}
                         aria-label={`恢复会话 ${session.name}`}
-                      />
+                      >
+                        <Icon name="folder" size={14} />
+                      </Button>
                     </Tooltip>
-                    <Tooltip title="重命名">
+                    <Tooltip content="重命名">
                       <Button
-                        size="small"
-                        icon={<EditOutlined />}
-                        onClick={() => { setEditingId(session.id); setEditName(session.name) }}
+                        size="sm"
+                        iconOnly
+                        onClick={() => {
+                          setEditingId(session.id)
+                          setEditName(session.name)
+                        }}
                         aria-label={`重命名会话 ${session.name}`}
-                      />
+                      >
+                        <Icon name="edit" size={14} />
+                      </Button>
                     </Tooltip>
-                    <Popconfirm
-                      title="确认删除此会话？"
-                      onConfirm={() => handleDelete(session.id)}
-                      okText="删除"
-                      cancelText="取消"
-                    >
-                      <Button size="small" danger icon={<DeleteOutlined />} aria-label={`删除会话 ${session.name}`} />
-                    </Popconfirm>
+                    <Tooltip content="删除">
+                      <Button
+                        size="sm"
+                        iconOnly
+                        variant="danger"
+                        onClick={() => {
+                          void handleDelete(session.id)
+                        }}
+                        aria-label={`删除会话 ${session.name}`}
+                      >
+                        <Icon name="trash" size={14} />
+                      </Button>
+                    </Tooltip>
                   </div>
                 )}
               </div>
             ))
           )}
         </div>
-      </Modal>
-    </>
+      </div>
+    </Dialog>
   )
 }
 

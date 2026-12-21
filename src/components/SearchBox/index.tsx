@@ -5,21 +5,10 @@
  * - ⌘/Ctrl+Enter：后台打开链接；Shift+Tab：切换搜索引擎；Esc：收起
  * - `!g` `!b` `!bd` `!gh` `!yt` 前缀临时切换搜索引擎；`tag:xxx` 按标签过滤
  */
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { FC, KeyboardEvent, ReactNode } from 'react'
-import { Dropdown, Input } from 'antd'
-import type { InputRef } from 'antd'
-import {
-  BaiduOutlined,
-  GlobalOutlined,
-  GoogleOutlined,
-  LinkOutlined,
-  PlusOutlined,
-  SearchOutlined,
-  StarFilled,
-  StarOutlined,
-  ThunderboltOutlined,
-} from '@ant-design/icons'
+import { Icon, Input, Kbd, PopoverMenu } from '../../ui'
+import type { MenuItem } from '../../ui'
 import type { Category, SavedLink, SearchEngine } from '../../types'
 import { builtinSearchEngines, resolveEngineForQuery } from '../../config/searchEngines'
 import { looksLikeUrl, matchLinks, parseQuery, recentLinks, splitHighlight } from '../../utils/search'
@@ -49,8 +38,6 @@ interface SearchBoxProps {
   onOpenUrl?: (url: string) => void
   onSaveUrl?: (url: string) => void
   onToggleDock?: (link: SavedLink) => void
-  /** 每次变化都会聚焦输入框并展开面板（用于点击标签等外部触发） */
-  focusSignal?: number
 }
 
 type PaletteItem =
@@ -65,7 +52,7 @@ const Highlight: FC<{ text: string; query: string }> = ({ text, query }) => {
   return (
     <>
       {segments.map((segment, index) =>
-        segment.match ? <mark key={index} className="search-highlight">{segment.text}</mark> : <span key={index}>{segment.text}</span>
+        segment.match ? <mark key={index}>{segment.text}</mark> : <span key={index}>{segment.text}</span>
       )}
     </>
   )
@@ -85,14 +72,13 @@ const SearchBox: FC<SearchBoxProps> = ({
   onOpenUrl,
   onSaveUrl,
   onToggleDock,
-  focusSignal = 0,
 }) => {
   const [focused, setFocused] = useState(false)
   const [openedExplicitly, setOpenedExplicitly] = useState(false)
   const [dismissed, setDismissed] = useState(false)
   const [activeIndex, setActiveIndex] = useState(-1)
   const wrapperRef = useRef<HTMLDivElement>(null)
-  const inputRef = useRef<InputRef>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
 
   const parsed = useMemo(() => parseQuery(searchText), [searchText])
   const hasQuery = parsed.raw.length > 0
@@ -163,11 +149,7 @@ const SearchBox: FC<SearchBoxProps> = ({
   }, [])
 
   useEffect(() => {
-    if (focusSignal > 0) openPalette()
-  }, [focusSignal, openPalette])
-
-  useEffect(() => {
-    const handler = (event: MouseEvent) => {
+    const handler = (event: globalThis.MouseEvent) => {
       if (wrapperRef.current && !wrapperRef.current.contains(event.target as Node)) {
         setFocused(false)
         setOpenedExplicitly(false)
@@ -204,6 +186,19 @@ const SearchBox: FC<SearchBoxProps> = ({
     if (onOpenUrl) onOpenUrl(url)
     else window.open(url, '_blank', 'noopener,noreferrer')
   }, [onOpenUrl])
+
+  const groups = useMemo(() => {
+    const out: Array<{ name: string; items: Array<{ item: PaletteItem; index: number }> }> = []
+    items.forEach((item, index) => {
+      const last = out[out.length - 1]
+      if (last && last.name === item.group) last.items.push({ item, index })
+      else out.push({ name: item.group, items: [{ item, index }] })
+    })
+    return out
+  }, [items])
+
+  const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || '')
+  const modLabel = isMac ? '⌘' : 'Ctrl'
 
   const activate = useCallback((item: PaletteItem | null, options?: { background?: boolean }) => {
     if (!item) {
@@ -272,12 +267,16 @@ const SearchBox: FC<SearchBoxProps> = ({
     }
   }
 
-  const engineIconMap: Record<string, ReactNode> = {
-    google: <GoogleOutlined />,
-    baidu: <BaiduOutlined />,
-    bing: <img src={chrome.runtime.getURL('icons/bing.svg')} alt="" className="search-engine-img" />,
-  }
-  const engineIcon = engineIconMap[engine.id] ?? <SearchOutlined />
+  const engineMenuItems: MenuItem[] = allEngines.map(item => ({
+    key: item.id,
+    label: item.name,
+    icon: <Icon name="search" size={14} />,
+    hint: item.id === engineId ? '当前' : undefined,
+    onClick: () => {
+      onSelectEngine(item.id)
+      inputRef.current?.focus()
+    },
+  }))
 
   const renderItem = (item: PaletteItem): ReactNode => {
     switch (item.kind) {
@@ -285,7 +284,7 @@ const SearchBox: FC<SearchBoxProps> = ({
         const { link } = item
         return (
           <>
-            <span className="suggestion-icon">
+            <span className="palette__favicon">
               <img
                 src={faviconUrlFor(link.url, 32)}
                 alt=""
@@ -294,26 +293,16 @@ const SearchBox: FC<SearchBoxProps> = ({
                 }}
               />
             </span>
-            <span className="suggestion-info">
-              <span className="suggestion-title"><Highlight text={link.title} query={parsed.text} /></span>
-              <span className="suggestion-url"><Highlight text={link.url} query={parsed.text} /></span>
+            <span className="palette__row-main">
+              <span className="palette__row-title">
+                <Highlight text={link.title} query={parsed.text} />
+              </span>
+              <span className="palette__row-sub">
+                <Highlight text={link.url} query={parsed.text} />
+              </span>
             </span>
             {categoryNames.get(link.categoryId) && (
-              <span className="suggestion-category">{categoryNames.get(link.categoryId)}</span>
-            )}
-            {onToggleDock && (
-              <button
-                type="button"
-                className="suggestion-dock-btn"
-                title={link.isDocked ? '取消固定' : '固定到底栏'}
-                aria-label={link.isDocked ? `取消固定 ${link.title}` : `固定 ${link.title} 到底栏`}
-                onClick={event => {
-                  event.stopPropagation()
-                  onToggleDock(link)
-                }}
-              >
-                {link.isDocked ? <StarFilled /> : <StarOutlined />}
-              </button>
+              <span className="ui-tag">{categoryNames.get(link.categoryId)}</span>
             )}
           </>
         )
@@ -321,36 +310,45 @@ const SearchBox: FC<SearchBoxProps> = ({
       case 'web':
         return (
           <>
-            <span className="suggestion-icon suggestion-icon--plain"><SearchOutlined /></span>
-            <span className="suggestion-info">
-              <span className="suggestion-title">用 {item.engine.name} 搜索 “{item.keyword}”</span>
+            <span className="palette__icon">
+              <Icon name="search" size={15} />
+            </span>
+            <span className="palette__row-main">
+              <span className="palette__row-title">
+                用 {item.engine.name} 搜索 “{item.keyword}”
+              </span>
+              <span className="palette__row-sub">回车直接用默认引擎搜索</span>
             </span>
           </>
         )
       case 'open-url':
         return (
           <>
-            <span className="suggestion-icon suggestion-icon--plain"><GlobalOutlined /></span>
-            <span className="suggestion-info">
-              <span className="suggestion-title">打开 {item.url}</span>
+            <span className="palette__icon">
+              <Icon name="external" size={15} />
+            </span>
+            <span className="palette__row-main">
+              <span className="palette__row-title">打开 {item.url}</span>
             </span>
           </>
         )
       case 'save-url':
         return (
           <>
-            <span className="suggestion-icon suggestion-icon--plain"><PlusOutlined /></span>
-            <span className="suggestion-info">
-              <span className="suggestion-title">保存到 C_TAB：{item.url}</span>
+            <span className="palette__icon">
+              <Icon name="plus" size={15} />
+            </span>
+            <span className="palette__row-main">
+              <span className="palette__row-title">保存到 C_TAB：{item.url}</span>
             </span>
           </>
         )
       case 'action':
         return (
           <>
-            <span className="suggestion-icon suggestion-icon--plain">{item.action.icon ?? <ThunderboltOutlined />}</span>
-            <span className="suggestion-info">
-              <span className="suggestion-title">{item.action.label}</span>
+            <span className="palette__icon">{item.action.icon ?? <Icon name="bolt" size={15} />}</span>
+            <span className="palette__row-main">
+              <span className="palette__row-title">{item.action.label}</span>
             </span>
           </>
         )
@@ -359,36 +357,54 @@ const SearchBox: FC<SearchBoxProps> = ({
 
   return (
     <div className="search-container">
-      <div className={`search-box ${focused ? 'search-box--focused' : ''}`} ref={wrapperRef}>
+      <div
+        className={`search-box ${focused ? 'search-box--focused' : ''}`}
+        ref={wrapperRef}
+        onBlur={event => {
+          const next = event.relatedTarget as HTMLElement | null
+          // 焦点移到搜索引擎浮层时不收起；离开搜索区域（Tab 到页面其他控件）才收起
+          if (next && (wrapperRef.current?.contains(next) || next.closest('.ui-popover'))) return
+          setFocused(false)
+          setOpenedExplicitly(false)
+          setActiveIndex(-1)
+        }}
+      >
         <Input
           ref={inputRef}
           className="search-input"
-          prefix={<span className="search-engine-icon">{engineIcon}</span>}
+          icon={<span className="engine-badge">{engine.name.slice(0, 1)}</span>}
           suffix={
-            <Dropdown
-              menu={{
-                items: allEngines.map(item => ({ key: item.id, label: item.name })),
-                selectedKeys: [engineId],
-                onClick: ({ key }) => {
-                  onSelectEngine(key)
-                  inputRef.current?.focus()
-                },
-              }}
-              trigger={['click']}
-              placement="bottomRight"
-            >
-              <button
-                type="button"
-                className="search-engine-tag"
-                onMouseDown={event => event.preventDefault()}
-                aria-label={`当前搜索引擎 ${engine.name}，点击切换`}
-                title="点击切换搜索引擎（Shift+Tab 轮换，或输入 !g / !b / !bd / !gh / !yt）"
-              >
-                {engine.name}
-              </button>
-            </Dropdown>
+            <span className="search-suffix">
+              {searchText && (
+                <button
+                  type="button"
+                  className="search-clear"
+                  aria-label="清空搜索"
+                  onMouseDown={event => event.preventDefault()}
+                  onClick={() => {
+                    onSearchTextChange('')
+                    inputRef.current?.focus()
+                  }}
+                >
+                  <Icon name="x" size={12} />
+                </button>
+              )}
+              <PopoverMenu trigger="click" items={engineMenuItems} label="搜索引擎">
+                <button
+                  type="button"
+                  className="search-engine-tag"
+                  onMouseDown={event => event.preventDefault()}
+                  aria-label={`当前搜索引擎 ${engine.name}，点击切换`}
+                  title="点击切换搜索引擎（Shift+Tab 轮换，或输入 !g / !b / !bd / !gh / !yt）"
+                >
+                  {engine.name}
+                  <Icon name="chevron-down" size={12} />
+                </button>
+              </PopoverMenu>
+              <Kbd>{isMac ? '⌘K' : 'Ctrl K'}</Kbd>
+            </span>
           }
-          placeholder="搜索网页，或输入关键词查找本地链接（⌘K / /）"
+          placeholder="搜索网页，或输入关键词查找本地链接"
           value={searchText}
           onChange={event => {
             onSearchTextChange(event.target.value)
@@ -401,36 +417,79 @@ const SearchBox: FC<SearchBoxProps> = ({
           }}
           onFocus={() => setFocused(true)}
           onKeyDown={handleKeyDown}
-          allowClear
           autoFocus
           aria-label="搜索"
+          role="combobox"
+          aria-expanded={show}
+          aria-controls="palette-list"
+          aria-autocomplete="list"
+          aria-activedescendant={show && activeIndex >= 0 ? `palette-opt-${activeIndex}` : undefined}
         />
 
         {show && (
-          <div className="search-suggestions" role="listbox" aria-label="搜索建议">
+          <div className="palette" id="palette-list" role="listbox" aria-label="搜索建议">
+            <div className="palette__list">
             {items.length === 0 ? (
-              <div className="search-group-header"><LinkOutlined /> 没有匹配项</div>
+              <div className="palette__empty">
+                <Icon name="search" size={15} />
+                没有匹配项
+              </div>
             ) : (
-              items.map((item, index) => (
-                <Fragment key={item.key}>
-                  {(index === 0 || items[index - 1].group !== item.group) && (
-                    <div className="search-group-header" role="presentation">{item.group}</div>
-                  )}
-                  <div
-                    role="option"
-                    aria-selected={index === activeIndex}
-                    className={`search-suggestion-item ${index === activeIndex ? 'active' : ''}`}
-                    onMouseEnter={() => setActiveIndex(index)}
-                    onMouseDown={event => event.preventDefault()}
-                    onClick={() => activate(item)}
-                  >
-                    {renderItem(item)}
+              groups.map(group => (
+                <div key={group.name} className="palette__group-wrap" role="group" aria-label={group.name}>
+                  <div className="palette__group" aria-hidden="true">
+                    {group.name}
                   </div>
-                </Fragment>
+                  {group.items.map(({ item, index }) => (
+                    <div key={item.key} className="palette__row-wrap">
+                      <div
+                        id={`palette-opt-${index}`}
+                        role="option"
+                        aria-selected={index === activeIndex}
+                        className={`palette__row ${index === activeIndex ? 'is-active' : ''}`.trim()}
+                        onMouseEnter={() => setActiveIndex(index)}
+                        onMouseDown={event => event.preventDefault()}
+                        onClick={() => activate(item)}
+                      >
+                        {renderItem(item)}
+                        <Kbd>↵</Kbd>
+                      </div>
+                      {item.kind === 'link' && onToggleDock && (
+                        <button
+                          type="button"
+                          className={`palette__dock ${item.link.isDocked ? 'is-active' : ''}`.trim()}
+                          title={item.link.isDocked ? '取消固定' : '固定到底栏'}
+                          aria-label={item.link.isDocked ? `取消固定 ${item.link.title}` : `固定 ${item.link.title} 到底栏`}
+                          onClick={() => onToggleDock(item.link)}
+                        >
+                          <Icon name="pin" size={14} />
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
               ))
             )}
-            <div className="search-suggestions-footer">
-              ↑↓ 选择 · Enter 打开 · ⌘/Ctrl+Enter 后台打开 · Shift+Tab 换引擎 · Esc 关闭
+            </div>
+            <div className="palette__foot">
+              <span className="palette__hint">
+                <Kbd>↑</Kbd>
+                <Kbd>↓</Kbd> 选择
+              </span>
+              <span className="palette__hint">
+                <Kbd>↵</Kbd> 打开
+              </span>
+              <span className="palette__hint">
+                <Kbd>{modLabel}</Kbd>
+                <Kbd>↵</Kbd> 后台打开
+              </span>
+              <span className="palette__hint">
+                <Kbd>⇥</Kbd> 换引擎
+              </span>
+              <span className="ui-spacer" />
+              <span className="palette__hint">
+                <Kbd>esc</Kbd> 关闭
+              </span>
             </div>
           </div>
         )}

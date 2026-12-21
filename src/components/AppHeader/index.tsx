@@ -1,5 +1,5 @@
 import type { FC, ReactNode } from 'react'
-import { AppstoreOutlined, SaveOutlined, SettingOutlined } from '@ant-design/icons'
+import { Button, Icon, Tooltip } from '../../ui'
 import Clock from '../Clock'
 import './index.css'
 
@@ -12,7 +12,7 @@ interface AppHeaderProps {
   children: ReactNode
 }
 
-/** 顶部三栏：左侧时钟 / 中间搜索（命令面板） / 右侧操作 */
+/** 顶栏：时钟 / 搜索（命令面板） / 图标动作 */
 const AppHeader: FC<AppHeaderProps> = ({
   showClock,
   focusMode,
@@ -24,27 +24,34 @@ const AppHeader: FC<AppHeaderProps> = ({
   return (
     <header className="app-header">
       <div className="app-header-clock">{showClock && <Clock />}</div>
+
       <div className="app-header-search">{children}</div>
+
       <div className="app-header-actions">
-        <button
-          type="button"
-          className={`header-action ${focusMode ? 'active' : ''}`}
-          onClick={onToggleFocusMode}
-          aria-pressed={focusMode}
-          title={focusMode ? '当前：专注模式（只显示选中分类）。点击切换到总览' : '当前：总览模式（显示全部分类）。点击切换到专注'}
-          aria-label="切换总览或专注模式"
-        >
-          <AppstoreOutlined />
-          <span className="header-action-label">{focusMode ? '专注' : '总览'}</span>
-        </button>
-        <button type="button" className="header-action" onClick={onOpenSessions} title="标签页会话" aria-label="标签页会话">
-          <SaveOutlined />
-          <span className="header-action-label">会话</span>
-        </button>
-        <button type="button" className="header-action" onClick={onOpenSettings} title="设置" aria-label="设置">
-          <SettingOutlined />
-          <span className="header-action-label">设置</span>
-        </button>
+        <Tooltip content={focusMode ? '专注模式' : '总览模式'}>
+          <Button
+            variant="ghost"
+            iconOnly
+            onClick={onToggleFocusMode}
+            aria-pressed={focusMode}
+            aria-label="切换总览或专注模式"
+            className={focusMode ? 'is-active' : undefined}
+          >
+            <Icon name="focus" size={17} />
+          </Button>
+        </Tooltip>
+
+        <Tooltip content="标签页会话">
+          <Button variant="ghost" iconOnly onClick={onOpenSessions} aria-label="标签页会话">
+            <Icon name="history" size={17} />
+          </Button>
+        </Tooltip>
+
+        <Tooltip content="设置">
+          <Button variant="ghost" iconOnly onClick={onOpenSettings} aria-label="设置">
+            <Icon name="gear" size={17} />
+          </Button>
+        </Tooltip>
       </div>
     </header>
   )

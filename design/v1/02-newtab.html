@@ -1,0 +1,819 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light" data-density="standard">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>C_TAB · 视觉稿 v1 · 新标签页</title>
+    <link rel="stylesheet" href="./tokens.css" />
+    <link rel="stylesheet" href="./ui.css" />
+    <link rel="stylesheet" href="./screens.css" />
+  </head>
+  <body>
+    <div class="win">
+      <!-- 视觉稿外框：真实插件中不存在 -->
+      <div class="win__chrome">
+        <div class="win__dots"><i></i><i></i><i></i></div>
+        <div class="win__tab">新标签页</div>
+        <div class="win__url">chrome://newtab</div>
+      </div>
+
+      <div class="app">
+        <!-- 左侧分类轨道 -->
+        <nav class="rail" aria-label="分类导航">
+          <div class="rail__mark">C</div>
+          <button class="rail__item" aria-current="true" type="button">
+            <svg class="icon"><use href="#i-grid" /></svg>
+            全部
+          </button>
+          <button class="rail__item" type="button">
+            <svg class="icon"><use href="#i-bolt" /></svg>
+            开发
+          </button>
+          <button class="rail__item" type="button">
+            <svg class="icon"><use href="#i-layers" /></svg>
+            设计
+          </button>
+          <button class="rail__item" type="button">
+            <svg class="icon"><use href="#i-bookmark" /></svg>
+            阅读
+          </button>
+          <button class="rail__item" type="button">
+            <svg class="icon"><use href="#i-tool" /></svg>
+            工具
+          </button>
+          <button class="rail__item" type="button">
+            <svg class="icon"><use href="#i-star" /></svg>
+            资讯
+          </button>
+          <button class="rail__add" type="button" aria-label="新建分类">
+            <svg class="icon"><use href="#i-plus" /></svg>
+          </button>
+        </nav>
+
+        <div class="stage">
+          <!-- 顶部工具条：时钟 + 全站唯一入口 + 动作 -->
+          <header class="topbar">
+            <div class="clock">
+              <span class="clock__time">14:30</span>
+              <span class="clock__date">周一 · 12月21日</span>
+            </div>
+
+            <button class="searchpill" type="button">
+              <svg class="icon"><use href="#i-search" /></svg>
+              <span class="searchpill__text">搜索网页，或输入关键词查找本地链接</span>
+              <span class="searchpill__engine">Google</span>
+              <span class="kbd">⌘K</span>
+            </button>
+
+            <div class="topbar__actions">
+              <button class="btn btn--icon btn--ghost" type="button" aria-label="专注模式">
+                <svg class="icon"><use href="#i-focus" /></svg>
+              </button>
+              <button class="btn btn--icon btn--ghost" type="button" aria-label="标签页会话">
+                <svg class="icon"><use href="#i-history" /></svg>
+              </button>
+              <button class="btn btn--icon btn--ghost" type="button" aria-label="设置">
+                <svg class="icon"><use href="#i-settings" /></svg>
+              </button>
+            </div>
+          </header>
+
+          <!-- 内容区：分类节 + 链接卡 -->
+          <main class="content">
+            <section class="cat">
+              <div class="cat__head">
+                <svg class="icon" style="color: var(--ink-3)"><use href="#i-bolt" /></svg>
+                <span class="cat__name">开发</span>
+                <span class="cat__count">9</span>
+                <div class="cat__actions">
+                  <button class="btn btn--sm btn--ghost" type="button">
+                    <svg class="icon"><use href="#i-plus" /></svg>
+                    添加
+                  </button>
+                  <button class="btn btn--icon btn--sm btn--ghost" type="button" aria-label="分类菜单">
+                    <svg class="icon"><use href="#i-more" /></svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid">
+                <a class="link-card" href="#">
+                  <span class="link-card__tile link-card__tile--a">GH</span>
+                  <span class="link-card__body">
+                    <span class="link-card__title">GitHub</span>
+                    <span class="link-card__host">github.com</span>
+                  </span>
+                  <button class="link-card__more" type="button" aria-label="更多操作">
+                    <svg class="icon"><use href="#i-more" /></svg>
+                  </button>
+                </a>
+
+                <a class="link-card" href="#">
+                  <span class="link-card__tile link-card__tile--b">MD</span>
+                  <span class="link-card__body">
+                    <span class="link-card__title">MDN Web Docs</span>
+                    <span class="link-card__host">developer.mozilla.org</span>
+                  </span>
+                  <button class="link-card__more" type="button" aria-label="更多操作">
+                    <svg class="icon"><use href="#i-more" /></svg>
+                  </button>
+                </a>
+
+                <a class="link-card" href="#">
+                  <span class="link-card__tile link-card__tile--c">SO</span>
+                  <span class="link-card__body">
+                    <span class="link-card__title">Stack Overflow</span>
+                    <span class="link-card__host">stackoverflow.com</span>
+                  </span>
+                  <button class="link-card__more" type="button" aria-label="更多操作">
+                    <svg class="icon"><use href="#i-more" /></svg>
+                  </button>
+                </a>
+
+                <a class="link-card" href="#">
+                  <span class="link-card__tile link-card__tile--d">TS</span>
+                  <span class="link-card__body">
+                    <span class="link-card__title">TypeScript</span>
+                    <span class="link-card__host">typescriptlang.org</span>
+                  </span>
+                  <button class="link-card__more" type="button" aria-label="更多操作">
+                    <svg class="icon"><use href="#i-more" /></svg>
+                  </button>
+                </a>
+
+                <a class="link-card" href="#">
+                  <span class="link-card__tile link-card__tile--e">VT</span>
+                  <span class="link-card__body">
+                    <span class="link-card__title">Vite</span>
+                    <span class="link-card__host">vite.dev</span>
+                  </span>
+                  <button class="link-card__more" type="button" aria-label="更多操作">
+                    <svg class="icon"><use href="#i-more" /></svg>
+                  </button>
+                </a>
+
+                <a class="link-card" href="#">
+                  <span class="link-card__tile link-card__tile--f">R</span>
+                  <span class="link-card__body">
+                    <span class="link-card__title">React</span>
+                    <span class="link-card__host">react.dev</span>
+                  </span>
+                  <button class="link-card__more" type="button" aria-label="更多操作">
+                    <svg class="icon"><use href="#i-more" /></svg>
+                  </button>
+                </a>
+
+                <a class="link-card" href="#">
+                  <span class="link-card__tile link-card__tile--a">掘</span>
+                  <span class="link-card__body">
+                    <span class="link-card__title">稀土掘金</span>
+                    <span class="link-card__host">juejin.cn</span>
+                  </span>
+                  <button class="link-card__more" type="button" aria-label="更多操作">
+                    <svg class="icon"><use href="#i-more" /></svg>
+                  </button>
+                </a>
+
+                <a class="link-card" href="#">
+                  <span class="link-card__tile link-card__tile--c">HN</span>
+                  <span class="link-card__body">
+                    <span class="link-card__title">Hacker News</span>
+                    <span class="link-card__host">news.ycombinator.com</span>
+                  </span>
+                  <button class="link-card__more" type="button" aria-label="更多操作">
+                    <svg class="icon"><use href="#i-more" /></svg>
+                  </button>
+                </a>
+
+                <a class="link-card" href="#">
+                  <span class="link-card__tile link-card__tile--b">NPM</span>
+                  <span class="link-card__body">
+                    <span class="link-card__title">npm</span>
+                    <span class="link-card__host">npmjs.com</span>
+                  </span>
+                  <button class="link-card__more" type="button" aria-label="更多操作">
+                    <svg class="icon"><use href="#i-more" /></svg>
+                  </button>
+                </a>
+
+                <button class="add-card" type="button">
+                  <svg class="icon"><use href="#i-plus" /></svg>
+                  添加链接
+                </button>
+              </div>
+            </section>
+
+            <section class="cat">
+              <div class="cat__head">
+                <svg class="icon" style="color: var(--ink-3)"><use href="#i-layers" /></svg>
+                <span class="cat__name">设计</span>
+                <span class="cat__count">6</span>
+                <div class="cat__actions">
+                  <button class="btn btn--sm btn--ghost" type="button">
+                    <svg class="icon"><use href="#i-plus" /></svg>
+                    添加
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid">
+                <a class="link-card" href="#">
+                  <span class="link-card__tile link-card__tile--d">F</span>
+                  <span class="link-card__body">
+                    <span class="link-card__title">Figma</span>
+                    <span class="link-card__host">figma.com</span>
+                  </span>
+                  <button class="link-card__more" type="button" aria-label="更多操作">
+                    <svg class="icon"><use href="#i-more" /></svg>
+                  </button>
+                </a>
+
+                <a class="link-card" href="#">
+                  <span class="link-card__tile link-card__tile--f">D</span>
+                  <span class="link-card__body">
+                    <span class="link-card__title">Dribbble</span>
+                    <span class="link-card__host">dribbble.com</span>
+                  </span>
+                  <button class="link-card__more" type="button" aria-label="更多操作">
+                    <svg class="icon"><use href="#i-more" /></svg>
+                  </button>
+                </a>
+
+                <a class="link-card" href="#">
+                  <span class="link-card__tile link-card__tile--b">GF</span>
+                  <span class="link-card__body">
+                    <span class="link-card__title">Google Fonts</span>
+                    <span class="link-card__host">fonts.google.com</span>
+                  </span>
+                  <button class="link-card__more" type="button" aria-label="更多操作">
+                    <svg class="icon"><use href="#i-more" /></svg>
+                  </button>
+                </a>
+
+                <a class="link-card" href="#">
+                  <span class="link-card__tile link-card__tile--e">C</span>
+                  <span class="link-card__body">
+                    <span class="link-card__title">Coolors</span>
+                    <span class="link-card__host">coolors.co</span>
+                  </span>
+                  <button class="link-card__more" type="button" aria-label="更多操作">
+                    <svg class="icon"><use href="#i-more" /></svg>
+                  </button>
+                </a>
+
+                <a class="link-card" href="#">
+                  <span class="link-card__tile link-card__tile--c">B</span>
+                  <span class="link-card__body">
+                    <span class="link-card__title">Behance</span>
+                    <span class="link-card__host">behance.net</span>
+                  </span>
+                  <button class="link-card__more" type="button" aria-label="更多操作">
+                    <svg class="icon"><use href="#i-more" /></svg>
+                  </button>
+                </a>
+
+                <a class="link-card" href="#">
+                  <span class="link-card__tile link-card__tile--a">Ic</span>
+                  <span class="link-card__body">
+                    <span class="link-card__title">iconfont</span>
+                    <span class="link-card__host">iconfont.cn</span>
+                  </span>
+                  <button class="link-card__more" type="button" aria-label="更多操作">
+                    <svg class="icon"><use href="#i-more" /></svg>
+                  </button>
+                </a>
+
+                <button class="add-card" type="button">
+                  <svg class="icon"><use href="#i-plus" /></svg>
+                  添加链接
+                </button>
+              </div>
+            </section>
+
+            <section class="cat">
+              <div class="cat__head">
+                <svg class="icon" style="color: var(--ink-3)"><use href="#i-bookmark" /></svg>
+                <span class="cat__name">阅读</span>
+                <span class="cat__count">5</span>
+                <div class="cat__actions">
+                  <button class="btn btn--sm btn--ghost" type="button">
+                    <svg class="icon"><use href="#i-plus" /></svg>
+                    添加
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid">
+                <a class="link-card" href="#">
+                  <span class="link-card__tile link-card__tile--f">少</span>
+                  <span class="link-card__body">
+                    <span class="link-card__title">少数派</span>
+                    <span class="link-card__host">sspai.com</span>
+                  </span>
+                  <button class="link-card__more" type="button" aria-label="更多操作">
+                    <svg class="icon"><use href="#i-more" /></svg>
+                  </button>
+                </a>
+
+                <a class="link-card" href="#">
+                  <span class="link-card__tile link-card__tile--b">阮</span>
+                  <span class="link-card__body">
+                    <span class="link-card__title">阮一峰的网络日志</span>
+                    <span class="link-card__host">ruanyifeng.com</span>
+                  </span>
+                  <button class="link-card__more" type="button" aria-label="更多操作">
+                    <svg class="icon"><use href="#i-more" /></svg>
+                  </button>
+                </a>
+
+                <a class="link-card" href="#">
+                  <span class="link-card__tile link-card__tile--a">知</span>
+                  <span class="link-card__body">
+                    <span class="link-card__title">知乎</span>
+                    <span class="link-card__host">zhihu.com</span>
+                  </span>
+                  <button class="link-card__more" type="button" aria-label="更多操作">
+                    <svg class="icon"><use href="#i-more" /></svg>
+                  </button>
+                </a>
+
+                <a class="link-card" href="#">
+                  <span class="link-card__tile link-card__tile--c">豆</span>
+                  <span class="link-card__body">
+                    <span class="link-card__title">豆瓣读书</span>
+                    <span class="link-card__host">book.douban.com</span>
+                  </span>
+                  <button class="link-card__more" type="button" aria-label="更多操作">
+                    <svg class="icon"><use href="#i-more" /></svg>
+                  </button>
+                </a>
+
+                <a class="link-card" href="#">
+                  <span class="link-card__tile link-card__tile--e">即</span>
+                  <span class="link-card__body">
+                    <span class="link-card__title">即刻</span>
+                    <span class="link-card__host">okjike.com</span>
+                  </span>
+                  <button class="link-card__more" type="button" aria-label="更多操作">
+                    <svg class="icon"><use href="#i-more" /></svg>
+                  </button>
+                </a>
+              </div>
+            </section>
+
+            <section class="cat">
+              <div class="cat__head">
+                <svg class="icon" style="color: var(--ink-3)"><use href="#i-tool" /></svg>
+                <span class="cat__name">工具</span>
+                <span class="cat__count">5</span>
+                <div class="cat__actions">
+                  <button class="btn btn--sm btn--ghost" type="button">
+                    <svg class="icon"><use href="#i-plus" /></svg>
+                    添加
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid">
+                <a class="link-card" href="#">
+                  <span class="link-card__tile link-card__tile--a">N</span>
+                  <span class="link-card__body">
+                    <span class="link-card__title">Notion</span>
+                    <span class="link-card__host">notion.so</span>
+                  </span>
+                  <button class="link-card__more" type="button" aria-label="更多操作">
+                    <svg class="icon"><use href="#i-more" /></svg>
+                  </button>
+                </a>
+
+                <a class="link-card" href="#">
+                  <span class="link-card__tile link-card__tile--d">L</span>
+                  <span class="link-card__body">
+                    <span class="link-card__title">Linear</span>
+                    <span class="link-card__host">linear.app</span>
+                  </span>
+                  <button class="link-card__more" type="button" aria-label="更多操作">
+                    <svg class="icon"><use href="#i-more" /></svg>
+                  </button>
+                </a>
+
+                <a class="link-card" href="#">
+                  <span class="link-card__tile link-card__tile--b">Rc</span>
+                  <span class="link-card__body">
+                    <span class="link-card__title">Raycast</span>
+                    <span class="link-card__host">raycast.com</span>
+                  </span>
+                  <button class="link-card__more" type="button" aria-label="更多操作">
+                    <svg class="icon"><use href="#i-more" /></svg>
+                  </button>
+                </a>
+
+                <a class="link-card" href="#">
+                  <span class="link-card__tile link-card__tile--e">CV</span>
+                  <span class="link-card__body">
+                    <span class="link-card__title">Cloudflare Dashboard</span>
+                    <span class="link-card__host">dash.cloudflare.com</span>
+                  </span>
+                  <button class="link-card__more" type="button" aria-label="更多操作">
+                    <svg class="icon"><use href="#i-more" /></svg>
+                  </button>
+                </a>
+
+                <a class="link-card" href="#">
+                  <span class="link-card__tile link-card__tile--c">Ex</span>
+                  <span class="link-card__body">
+                    <span class="link-card__title">Excalidraw</span>
+                    <span class="link-card__host">excalidraw.com</span>
+                  </span>
+                  <button class="link-card__more" type="button" aria-label="更多操作">
+                    <svg class="icon"><use href="#i-more" /></svg>
+                  </button>
+                </a>
+              </div>
+            </section>
+
+            <section class="cat">
+              <div class="cat__head">
+                <svg class="icon" style="color: var(--ink-3)"><use href="#i-star" /></svg>
+                <span class="cat__name">资讯</span>
+                <span class="cat__count">3</span>
+              </div>
+
+              <div class="grid">
+                <a class="link-card" href="#">
+                  <span class="link-card__tile link-card__tile--b">V2</span>
+                  <span class="link-card__body">
+                    <span class="link-card__title">V2EX</span>
+                    <span class="link-card__host">v2ex.com</span>
+                  </span>
+                  <button class="link-card__more" type="button" aria-label="更多操作">
+                    <svg class="icon"><use href="#i-more" /></svg>
+                  </button>
+                </a>
+
+                <a class="link-card" href="#">
+                  <span class="link-card__tile link-card__tile--f">36</span>
+                  <span class="link-card__body">
+                    <span class="link-card__title">36氪</span>
+                    <span class="link-card__host">36kr.com</span>
+                  </span>
+                  <button class="link-card__more" type="button" aria-label="更多操作">
+                    <svg class="icon"><use href="#i-more" /></svg>
+                  </button>
+                </a>
+
+                <a class="link-card" href="#">
+                  <span class="link-card__tile link-card__tile--a">Ph</span>
+                  <span class="link-card__body">
+                    <span class="link-card__title">Product Hunt</span>
+                    <span class="link-card__host">producthunt.com</span>
+                  </span>
+                  <button class="link-card__more" type="button" aria-label="更多操作">
+                    <svg class="icon"><use href="#i-more" /></svg>
+                  </button>
+                </a>
+              </div>
+            </section>
+          </main>
+
+          <!-- 底栏：固定链接 -->
+          <div class="dockwrap">
+            <div class="dock">
+              <button class="dock__item tint-a" type="button" aria-label="GitHub">GH</button>
+              <button class="dock__item tint-d" type="button" aria-label="Figma">F</button>
+              <button class="dock__item tint-c" type="button" aria-label="掘金">掘</button>
+              <button class="dock__item tint-b" type="button" aria-label="Notion">N</button>
+              <span class="dock__sep"></span>
+              <button class="dock__item" type="button" aria-label="固定更多">
+                <svg class="icon"><use href="#i-plus" /></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ 覆盖层演示：?overlay=palette / settings / import ═══ -->
+
+      <!-- 命令面板 -->
+      <div class="overlay overlay--palette" id="ov-palette" hidden>
+        <div class="palette" role="dialog" aria-label="命令面板">
+          <div class="palette__input">
+            <svg class="icon icon--18"><use href="#i-search" /></svg>
+            <span class="palette__query">git</span>
+            <span class="palette__caret"></span>
+            <span class="kbd">esc</span>
+          </div>
+
+          <div class="palette__list">
+            <div class="palette__group">本地链接</div>
+
+            <div class="palette__row palette__row--active">
+              <svg class="icon"><use href="#i-link" /></svg>
+              <div class="palette__row-main">
+                <span class="palette__row-title"><mark>Git</mark>Hub</span>
+                <span class="palette__row-sub">github.com · 开发</span>
+              </div>
+              <span class="kbd">↵</span>
+            </div>
+
+            <div class="palette__row">
+              <svg class="icon"><use href="#i-link" /></svg>
+              <div class="palette__row-main">
+                <span class="palette__row-title"><mark>Git</mark>Lab</span>
+                <span class="palette__row-sub">gitlab.com · 开发</span>
+              </div>
+              <span class="kbd">↵</span>
+            </div>
+
+            <div class="palette__group">搜索</div>
+
+            <div class="palette__row">
+              <svg class="icon"><use href="#i-search" /></svg>
+              <div class="palette__row-main">
+                <span class="palette__row-title">用 Google 搜索 “git”</span>
+                <span class="palette__row-sub">回车直接用默认引擎搜索</span>
+              </div>
+              <span class="kbd">⌘↵</span>
+            </div>
+
+            <div class="palette__group">操作</div>
+
+            <div class="palette__row">
+              <svg class="icon"><use href="#i-plus" /></svg>
+              <div class="palette__row-main">
+                <span class="palette__row-title">保存到 C_TAB：当前网址</span>
+                <span class="palette__row-sub">新建链接并选择分类</span>
+              </div>
+            </div>
+
+            <div class="palette__row">
+              <svg class="icon"><use href="#i-moon" /></svg>
+              <div class="palette__row-main">
+                <span class="palette__row-title">切换到深色主题</span>
+                <span class="palette__row-sub">外观</span>
+              </div>
+            </div>
+
+            <div class="palette__row">
+              <svg class="icon"><use href="#i-download" /></svg>
+              <div class="palette__row-main">
+                <span class="palette__row-title">导出数据备份</span>
+                <span class="palette__row-sub">数据</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="palette__foot">
+            <span class="row"><span class="kbd">↵</span> 打开</span>
+            <span class="row"><span class="kbd">⌘</span><span class="kbd">↵</span> 后台打开</span>
+            <span class="row"><span class="kbd">⇥</span> 切换引擎</span>
+            <span class="spacer"></span>
+            <span><span class="kbd">!g</span> 临时换引擎 · <span class="kbd">tag:</span> 按标签过滤</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 设置抽屉 -->
+      <div class="overlay overlay--drawer" id="ov-settings" hidden>
+        <aside class="drawer" role="dialog" aria-label="设置">
+          <div class="drawer__head">
+            <span class="drawer__title">设置</span>
+            <span class="tag tag--outline">C_TAB 2.0</span>
+            <span class="spacer"></span>
+            <button class="btn btn--icon btn--ghost" type="button" aria-label="关闭">
+              <svg class="icon"><use href="#i-x" /></svg>
+            </button>
+          </div>
+
+          <div class="drawer__body">
+            <nav class="drawer__nav" aria-label="设置分组">
+              <button class="nav-item" aria-current="page" type="button">
+                <svg class="icon"><use href="#i-sun" /></svg>
+                外观
+              </button>
+              <button class="nav-item" type="button">
+                <svg class="icon"><use href="#i-search" /></svg>
+                搜索
+              </button>
+              <button class="nav-item" type="button">
+                <svg class="icon"><use href="#i-link" /></svg>
+                链接
+              </button>
+              <button class="nav-item" type="button">
+                <svg class="icon"><use href="#i-download" /></svg>
+                数据
+              </button>
+              <button class="nav-item" type="button">
+                <svg class="icon"><use href="#i-history" /></svg>
+                会话
+              </button>
+              <button class="nav-item" type="button">
+                <svg class="icon"><use href="#i-info" /></svg>
+                关于
+              </button>
+            </nav>
+
+            <div class="drawer__content">
+              <div class="section-label">主题</div>
+              <div class="panel">
+                <div class="panel__row">
+                  <div class="panel__text">
+                    <div class="panel__name">外观模式</div>
+                    <div class="panel__desc">跟随系统时，切换系统深浅色会自动同步。</div>
+                  </div>
+                  <div class="seg" role="tablist">
+                    <button class="seg__item" type="button" aria-selected="false">浅色</button>
+                    <button class="seg__item" type="button" aria-selected="false">深色</button>
+                    <button class="seg__item" type="button" aria-selected="true">跟随系统</button>
+                  </div>
+                </div>
+
+                <div class="panel__row">
+                  <div class="panel__text">
+                    <div class="panel__name">强调色</div>
+                    <div class="panel__desc">用于按钮、选中态与焦点环。</div>
+                  </div>
+                  <div class="row" style="gap: 8px">
+                    <span class="swatchdot" role="radio" aria-checked="true" style="background: #3a5bc7"></span>
+                    <span class="swatchdot" style="background: #2c7a58"></span>
+                    <span class="swatchdot" style="background: #b06236"></span>
+                    <span class="swatchdot" style="background: #6b4fbb"></span>
+                    <span class="swatchdot" style="background: #b0475c"></span>
+                    <span class="swatchdot" style="background: #2f7a8c"></span>
+                  </div>
+                </div>
+
+                <div class="panel__row">
+                  <div class="panel__text">
+                    <div class="panel__name">卡片密度</div>
+                    <div class="panel__desc">只影响链接网格，不影响字号。</div>
+                  </div>
+                  <div class="seg" role="tablist">
+                    <button class="seg__item" type="button" aria-selected="false">紧凑</button>
+                    <button class="seg__item" type="button" aria-selected="true">标准</button>
+                    <button class="seg__item" type="button" aria-selected="false">列表</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="section-label">页面</div>
+              <div class="panel">
+                <div class="panel__row">
+                  <div class="panel__text">
+                    <div class="panel__name">显示时钟</div>
+                    <div class="panel__desc">在顶栏左侧显示当前时间与日期。</div>
+                  </div>
+                  <button class="switch" role="switch" aria-checked="true" type="button" aria-label="显示时钟"></button>
+                </div>
+
+                <div class="panel__row">
+                  <div class="panel__text">
+                    <div class="panel__name">专注模式</div>
+                    <div class="panel__desc">只显示当前分类，隐藏其余分类节。</div>
+                  </div>
+                  <button class="switch" role="switch" aria-checked="false" type="button" aria-label="专注模式"></button>
+                </div>
+
+                <div class="panel__row">
+                  <div class="panel__text">
+                    <div class="panel__name">在后台标签页打开</div>
+                    <div class="panel__desc">点击链接时保留当前页不跳走。</div>
+                  </div>
+                  <button class="switch" role="switch" aria-checked="true" type="button" aria-label="在后台标签页打开"></button>
+                </div>
+              </div>
+
+              <div class="section-label">背景</div>
+              <div class="panel">
+                <div class="panel__row">
+                  <div class="bg-thumb"></div>
+                  <div class="panel__text">
+                    <div class="panel__name">自定义壁纸</div>
+                    <div class="panel__desc">2048 × 1280 · 最近更新于 3 天前</div>
+                  </div>
+                  <button class="btn btn--sm" type="button">更换</button>
+                  <button class="btn btn--sm btn--danger" type="button">移除</button>
+                </div>
+
+                <div class="panel__row panel__row--stack">
+                  <div class="row row--between">
+                    <div class="panel__name">不透明度</div>
+                    <span class="mono t-12 subtle">76%</span>
+                  </div>
+                  <input class="range" type="range" min="0" max="100" value="76" style="--pct: 76%" />
+                </div>
+
+                <div class="panel__row panel__row--stack">
+                  <div class="row row--between">
+                    <div class="panel__name">模糊</div>
+                    <span class="mono t-12 subtle">12 px</span>
+                  </div>
+                  <input class="range" type="range" min="0" max="40" value="12" style="--pct: 30%" />
+                </div>
+              </div>
+
+              <div class="section-label">维护</div>
+              <div class="panel">
+                <div class="panel__row">
+                  <div class="panel__text">
+                    <div class="panel__name">链接健康检查</div>
+                    <div class="panel__desc">上次检查 3 分钟前 · 1 个链接不可达</div>
+                  </div>
+                  <button class="btn btn--sm" type="button">
+                    <svg class="icon"><use href="#i-bolt" /></svg>
+                    立即检查
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="drawer__foot">
+            <span class="dot dot--ok"></span>
+            所有改动自动保存
+            <span class="spacer"></span>
+            <button class="btn btn--sm btn--ghost" type="button">恢复默认设置</button>
+          </div>
+        </aside>
+      </div>
+
+      <!-- 导入数据 -->
+      <div class="overlay overlay--dialog" id="ov-import" hidden>
+        <div class="dialog" role="dialog" aria-labelledby="import-title">
+          <div class="dialog__head">
+            <div class="row row--between">
+              <h2 class="dialog__title" id="import-title">导入数据</h2>
+              <button class="btn btn--icon btn--sm btn--ghost" type="button" aria-label="关闭">
+                <svg class="icon"><use href="#i-x" /></svg>
+              </button>
+            </div>
+            <div class="dialog__sub">
+              来自 <span class="mono">c-tab-backup-2026-12-21.json</span> · 66 条链接 · 6 个分类
+            </div>
+          </div>
+
+          <div class="dialog__body">
+            <div class="banner banner--accent">
+              <svg class="icon"><use href="#i-info" /></svg>
+              <span>检测到旧版导出格式，已自动转换为当前结构，字段完整可导入。</span>
+            </div>
+
+            <div class="stack" role="radiogroup" aria-label="导入方式">
+              <div class="radio-card" data-checked="false">
+                <span class="radio-card__mark"></span>
+                <div>
+                  <div class="radio-card__title">覆盖导入</div>
+                  <div class="radio-card__desc">用文件内容替换现有分类、链接、引擎、会话与设置，背景图也以文件为准。</div>
+                </div>
+              </div>
+
+              <div class="radio-card" data-checked="false">
+                <span class="radio-card__mark"></span>
+                <div>
+                  <div class="radio-card__title">追加导入</div>
+                  <div class="radio-card__desc">只新增当前不存在的分类、链接、引擎与会话，不改动任何已有数据。</div>
+                </div>
+              </div>
+
+              <div class="radio-card" data-checked="true">
+                <span class="radio-card__mark"></span>
+                <div>
+                  <div class="radio-card__title">合并导入</div>
+                  <div class="radio-card__desc">按 id 与 URL 合并：文件中的版本更新时才覆盖，保留现有设置与背景。</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="stat-grid">
+              <div class="stat">
+                <span class="stat__label">新增链接</span>
+                <span class="stat__value">6</span>
+              </div>
+              <div class="stat">
+                <span class="stat__label">覆盖更新</span>
+                <span class="stat__value stat__value--muted">0</span>
+              </div>
+              <div class="stat">
+                <span class="stat__label">跳过重复</span>
+                <span class="stat__value stat__value--muted">60</span>
+              </div>
+              <div class="stat">
+                <span class="stat__label">新增分类</span>
+                <span class="stat__value stat__value--muted">0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="dialog__foot">
+            <button class="btn" type="button">取消</button>
+            <span class="spacer"></span>
+            <span class="t-12 subtle">合并不会删除现有数据</span>
+            <button class="btn btn--primary" type="button">合并导入</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="./mock.js"></script>
+  </body>
+</html>

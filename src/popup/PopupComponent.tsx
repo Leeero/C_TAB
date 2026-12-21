@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import type { FC } from 'react'
-import './PopupComponent.css'
+import { Button, Field, Icon, Input, Select } from '../ui'
 import type { Category } from '../types'
 import { getDbSnapshot, mutate, refreshDb } from '../shared/db/client'
 import { LAST_CATEGORY_KEY, genId, normalizeUrl, titleFromUrl, urlKey } from '../shared/db/schema'
+import './PopupComponent.css'
 
 interface PendingSave {
   url: string
@@ -171,98 +172,98 @@ const PopupComponent: FC = () => {
 
   return (
     <div className="popup-container">
-      <h3 className="popup-title">保存到 C_TAB</h3>
+      <h1 className="popup-title">保存到 C_TAB</h1>
 
       {notice && (
-        <div className={`popup-notice popup-notice-${notice.type}`} role="status">
+        <div className={`popup-notice popup-notice--${notice.type}`} role="status">
           {notice.text}
         </div>
       )}
 
-      <label className="popup-label" htmlFor="popup-title">标题</label>
-      <input
-        id="popup-title"
-        className="popup-input"
-        value={title}
-        onChange={event => setTitle(event.target.value)}
-        placeholder="输入标题"
-        maxLength={80}
-        disabled={loading}
-      />
+      <div className="popup-form" aria-busy={loading || saving}>
+        <Field label="标题" htmlFor="popup-title">
+          <Input
+            id="popup-title"
+            value={title}
+            onChange={event => setTitle(event.target.value)}
+            placeholder="输入标题"
+            maxLength={80}
+            disabled={loading}
+          />
+        </Field>
 
-      <label className="popup-label" htmlFor="popup-url">网址</label>
-      <input
-        id="popup-url"
-        className="popup-input"
-        value={url}
-        onChange={event => setUrl(event.target.value)}
-        placeholder="https://example.com"
-        disabled={loading}
-        onKeyDown={event => {
-          if (event.key === 'Enter' && !event.nativeEvent.isComposing) void handleSave()
-        }}
-      />
-
-      <label className="popup-label" htmlFor="popup-category">分类</label>
-      {isAddingCategory ? (
-        <div className="popup-row">
-          <input
-            id="popup-category"
-            className="popup-input"
-            value={newCategoryName}
-            onChange={event => setNewCategoryName(event.target.value)}
-            placeholder="新分类名称"
-            maxLength={10}
-            autoFocus
+        <Field label="网址" htmlFor="popup-url">
+          <Input
+            id="popup-url"
+            value={url}
+            onChange={event => setUrl(event.target.value)}
+            placeholder="https://example.com"
+            disabled={loading}
             onKeyDown={event => {
-              if (event.key === 'Enter' && !event.nativeEvent.isComposing) void handleAddCategory()
+              if (event.key === 'Enter' && !event.nativeEvent.isComposing) void handleSave()
             }}
           />
-          <button type="button" className="popup-btn popup-btn-primary" onClick={() => { void handleAddCategory() }}>确定</button>
-          <button
-            type="button"
-            className="popup-btn"
-            onClick={() => {
-              setIsAddingCategory(false)
-              setNewCategoryName('')
-            }}
-          >
-            取消
-          </button>
-        </div>
-      ) : (
-        <div className="popup-row">
-          <select
-            id="popup-category"
-            className="popup-input popup-select"
-            value={selectedCategory}
-            onChange={event => setSelectedCategory(event.target.value)}
-            disabled={loading || categories.length === 0}
-          >
-            {categories.map(category => (
-              <option key={category.id} value={category.id}>{category.name}</option>
-            ))}
-          </select>
-          <button
-            type="button"
-            className="popup-btn popup-btn-icon"
-            aria-label="新建分类"
-            title="新建分类"
-            onClick={() => setIsAddingCategory(true)}
-          >
-            ＋
-          </button>
-        </div>
-      )}
+        </Field>
 
-      <button
-        type="button"
-        className="popup-btn popup-btn-primary popup-btn-block"
-        onClick={() => { void handleSave() }}
+        <Field label="分类" htmlFor="popup-category">
+          {isAddingCategory ? (
+            <div className="popup-row">
+              <Input
+                id="popup-category"
+                value={newCategoryName}
+                onChange={event => setNewCategoryName(event.target.value)}
+                placeholder="新分类名称"
+                maxLength={10}
+                autoFocus
+                onKeyDown={event => {
+                  if (event.key === 'Enter' && !event.nativeEvent.isComposing) void handleAddCategory()
+                }}
+              />
+              <Button variant="primary" onClick={() => { void handleAddCategory() }}>
+                确定
+              </Button>
+              <Button
+                onClick={() => {
+                  setIsAddingCategory(false)
+                  setNewCategoryName('')
+                }}
+              >
+                取消
+              </Button>
+            </div>
+          ) : (
+            <div className="popup-row">
+              <Select
+                id="popup-category"
+                className="popup-select"
+                value={selectedCategory}
+                onChange={setSelectedCategory}
+                disabled={loading || categories.length === 0}
+                options={categories.map(category => ({ value: category.id, label: category.name }))}
+              />
+              <Button
+                iconOnly
+                aria-label="新建分类"
+                title="新建分类"
+                disabled={loading}
+                onClick={() => setIsAddingCategory(true)}
+              >
+                <Icon name="plus" size={14} />
+              </Button>
+            </div>
+          )}
+        </Field>
+      </div>
+
+      <Button
+        variant="primary"
+        block
+        loading={saving}
         disabled={isAddingCategory || loading || saving}
+        onClick={() => { void handleSave() }}
       >
         {saving ? '保存中…' : '保存'}
-      </button>
+      </Button>
     </div>
   )
 }

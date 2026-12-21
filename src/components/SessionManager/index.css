@@ -1,35 +1,50 @@
-.session-manager .session-create {
-  margin-bottom: 12px;
+.session-manager {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.session-create-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.session-create-row .ui-input {
+  flex: 1;
+  min-width: 0;
 }
 
 .session-tip {
-  margin: 0 0 12px;
-  font-size: 12px;
+  font-size: calc(11px * var(--ui-scale));
   line-height: 1.6;
   color: var(--text-tertiary);
 }
 
 .session-list {
-  max-height: 400px;
-  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 8px;
+  max-height: 46vh;
+  overflow-y: auto;
+  padding-right: 2px;
 }
 
 .session-item {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 12px 16px;
-  border-radius: var(--radius-md);
+  gap: 12px;
+  padding: 12px;
+  border-radius: var(--radius-lg);
   border: 1px solid var(--border);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  background: var(--surface-2);
+  transition: border-color var(--dur-1) var(--ease), background var(--dur-1) var(--ease);
 }
 
 .session-item:hover {
-  border-color: var(--accent);
-  box-shadow: var(--shadow-sm);
+  border-color: var(--border-strong);
+  background: var(--surface);
 }
 
 .session-info {
@@ -38,21 +53,25 @@
 }
 
 .session-name {
-  font-size: 14px;
+  font-size: calc(13px * var(--ui-scale));
   font-weight: 500;
   color: var(--text);
-  margin-bottom: 4px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .session-meta {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
-  font-size: 12px;
+  margin-top: 3px;
+  font-size: calc(11px * var(--ui-scale));
   color: var(--text-tertiary);
 }
 
-.session-meta span {
-  display: flex;
+.session-meta-item {
+  display: inline-flex;
   align-items: center;
   gap: 4px;
 }
@@ -61,19 +80,33 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  margin-top: 6px;
+  margin-top: 7px;
+}
+
+.session-tab-dot {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-xs);
+  background: var(--surface);
+  border: 1px solid var(--border);
 }
 
 .session-tab-dot img {
-  width: 16px;
-  height: 16px;
-  border-radius: 3px;
-  object-fit: contain;
+  width: 13px;
+  height: 13px;
+  border-radius: 2px;
+}
+
+.session-tab-more {
+  font-size: calc(11px * var(--ui-scale));
+  color: var(--text-tertiary);
 }
 
 .session-actions {
   display: flex;
+  align-items: center;
   gap: 4px;
-  flex-shrink: 0;
-  margin-left: 12px;
+  flex: none;
 }

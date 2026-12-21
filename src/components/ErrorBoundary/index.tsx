@@ -1,5 +1,5 @@
 import React, { Component, ReactNode } from 'react'
-import { Button, Result } from 'antd'
+import { Button, Empty } from '../../ui'
 
 interface ErrorBoundaryProps {
   children: ReactNode
@@ -32,19 +32,22 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   render() {
     if (this.state.hasError) {
       return (
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          minHeight: '100vh',
-          background: '#f0f2f5',
-        }}>
-          <Result
-            status="error"
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            minHeight: '100vh',
+            background: 'var(--bg)',
+            color: 'var(--text)',
+          }}
+        >
+          <Empty
+            icon="warn"
             title="页面加载出错"
-            subTitle={this.state.error?.message || '发生了未知错误'}
-            extra={
-              <Button type="primary" onClick={this.handleReload}>
+            description={this.state.error?.message || '发生了未知错误'}
+            actions={
+              <Button variant="primary" onClick={this.handleReload}>
                 刷新页面
               </Button>
             }

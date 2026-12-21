@@ -1,9 +1,10 @@
 /*
  * 背景图编辑器：裁剪 + 透明度
  */
-import React, { useRef, useState, useEffect, useCallback } from "react"
-import { Modal, Slider, Button, Space } from "antd"
-import "./index.css"
+import { useCallback, useEffect, useRef, useState } from 'react'
+import type { FC, MouseEvent as ReactMouseEvent } from 'react'
+import { Button, Dialog, Slider } from '../../ui'
+import './index.css'
 
 interface BackgroundEditorProps {
   open: boolean
@@ -20,9 +21,11 @@ interface CropRect {
   h: number
 }
 
+type DragHandle = 'move' | 'nw' | 'ne' | 'sw' | 'se' | null
+
 const MIN_CROP = 40
 
-const BackgroundEditor: React.FC<BackgroundEditorProps> = ({
+const BackgroundEditor: FC<BackgroundEditorProps> = ({
   open,
   imageUrl,
   opacity: initOpacity,
@@ -36,7 +39,7 @@ const BackgroundEditor: React.FC<BackgroundEditorProps> = ({
   const [imgSize, setImgSize] = useState({ ow: 0, oh: 0, dw: 0, dh: 0, ox: 0, oy: 0 })
   const [crop, setCrop] = useState<CropRect>({ x: 0, y: 0, w: 0, h: 0 })
   const [opacity, setOpacity] = useState(initOpacity)
-  const [dragging, setDragging] = useState<"move" | "nw" | "ne" | "sw" | "se" | null>(null)
+  const [dragging, setDragging] = useState<DragHandle>(null)
   const dragStart = useRef({ mx: 0, my: 0, crop: crop })
 
   // 图片加载后计算显示尺寸
@@ -77,7 +80,7 @@ const BackgroundEditor: React.FC<BackgroundEditorProps> = ({
   }, [open, initOpacity])
 
   // ── 拖拽逻辑 ──────────────────────────────────────
-  const onMouseDown = (e: React.MouseEvent, handle: typeof dragging) => {
+  const onMouseDown = (e: ReactMouseEvent, handle: DragHandle) => {
     e.preventDefault()
     e.stopPropagation()
     setDragging(handle)
@@ -93,7 +96,7 @@ const BackgroundEditor: React.FC<BackgroundEditorProps> = ({
       const sc = dragStart.current.crop
       const { ox, oy, dw, dh } = imgSize
 
-      if (dragging === "move") {
+      if (dragging === 'move') {
         const nx = Math.max(ox, Math.min(ox + dw - sc.w, sc.x + dx))
         const ny = Math.max(oy, Math.min(oy + dh - sc.h, sc.y + dy))
         setCrop({ ...sc, x: nx, y: ny })
@@ -102,10 +105,10 @@ const BackgroundEditor: React.FC<BackgroundEditorProps> = ({
 
       // 缩放角点
       let { x, y, w, h } = sc
-      if (dragging === "se") {
+      if (dragging === 'se') {
         w = Math.max(MIN_CROP, Math.min(ox + dw - x, sc.w + dx))
         h = Math.max(MIN_CROP, Math.min(oy + dh - y, sc.h + dy))
-      } else if (dragging === "nw") {
+      } else if (dragging === 'nw') {
         const maxW = sc.x + sc.w - ox
         const maxH = sc.y + sc.h - oy
         const nw = Math.max(MIN_CROP, Math.min(maxW, sc.w - dx))
@@ -113,14 +116,14 @@ const BackgroundEditor: React.FC<BackgroundEditorProps> = ({
         x = sc.x + sc.w - nw
         y = sc.y + sc.h - nh
         w = nw; h = nh
-      } else if (dragging === "ne") {
+      } else if (dragging === 'ne') {
         const maxW = ox + dw - sc.x
         const maxH = sc.y + sc.h - oy
         const nw = Math.max(MIN_CROP, Math.min(maxW, sc.w + dx))
         const nh = Math.max(MIN_CROP, Math.min(maxH, sc.h - dy))
         y = sc.y + sc.h - nh
         w = nw; h = nh
-      } else if (dragging === "sw") {
+      } else if (dragging === 'sw') {
         const maxW = sc.x + sc.w - ox
         const maxH = oy + dh - sc.y
         const nw = Math.max(MIN_CROP, Math.min(maxW, sc.w - dx))
@@ -133,11 +136,11 @@ const BackgroundEditor: React.FC<BackgroundEditorProps> = ({
 
     const onMouseUp = () => setDragging(null)
 
-    window.addEventListener("mousemove", onMouseMove)
-    window.addEventListener("mouseup", onMouseUp)
+    window.addEventListener('mousemove', onMouseMove)
+    window.addEventListener('mouseup', onMouseUp)
     return () => {
-      window.removeEventListener("mousemove", onMouseMove)
-      window.removeEventListener("mouseup", onMouseUp)
+      window.removeEventListener('mousemove', onMouseMove)
+      window.removeEventListener('mouseup', onMouseUp)
     }
   }, [dragging, imgSize, crop])
 
@@ -157,29 +160,33 @@ const BackgroundEditor: React.FC<BackgroundEditorProps> = ({
     const rw = crop.w * scaleX
     const rh = crop.h * scaleY
 
-    const canvas = document.createElement("canvas")
+    const canvas = document.createElement('canvas')
     canvas.width = Math.round(rw)
     canvas.height = Math.round(rh)
-    const ctx = canvas.getContext("2d")!
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
     ctx.drawImage(img, rx, ry, rw, rh, 0, 0, rw, rh)
 
-    const result = canvas.toDataURL("image/jpeg", 0.85)
+    const result = canvas.toDataURL('image/jpeg', 0.85)
     onSave(result, opacity)
   }
 
   return (
-    <Modal
+    <Dialog
       open={open}
+      onClose={onCancel}
       title="编辑背景图"
+      subtitle="拖动裁剪框选择保留区域，透明度会实时预览。"
       width={720}
       footer={
-        <Space>
+        <>
+          <span className="ui-spacer" />
           <Button onClick={onCancel}>取消</Button>
-          <Button type="primary" onClick={handleSave}>确定</Button>
-        </Space>
+          <Button variant="primary" onClick={handleSave}>
+            确定
+          </Button>
+        </>
       }
-      onCancel={onCancel}
-      destroyOnClose
     >
       <div className="bg-editor">
         {/* 裁剪预览区 */}
@@ -189,6 +196,7 @@ const BackgroundEditor: React.FC<BackgroundEditorProps> = ({
             src={imageUrl}
             onLoad={onImgLoad}
             className="bg-editor-img"
+            alt="待裁剪的背景图"
             draggable={false}
             style={{ opacity: opacity / 100 }}
           />
@@ -221,20 +229,20 @@ const BackgroundEditor: React.FC<BackgroundEditorProps> = ({
               <div
                 className="bg-editor-cropbox"
                 style={{ left: crop.x, top: crop.y, width: crop.w, height: crop.h }}
-                onMouseDown={(e) => onMouseDown(e, "move")}
+                onMouseDown={e => onMouseDown(e, 'move')}
               >
                 {/* 三分线 */}
                 <div className="bg-editor-grid">
-                  <div className="bg-editor-grid-v" style={{ left: "33.33%" }} />
-                  <div className="bg-editor-grid-v" style={{ left: "66.66%" }} />
-                  <div className="bg-editor-grid-h" style={{ top: "33.33%" }} />
-                  <div className="bg-editor-grid-h" style={{ top: "66.66%" }} />
+                  <div className="bg-editor-grid-v" style={{ left: '33.33%' }} />
+                  <div className="bg-editor-grid-v" style={{ left: '66.66%' }} />
+                  <div className="bg-editor-grid-h" style={{ top: '33.33%' }} />
+                  <div className="bg-editor-grid-h" style={{ top: '66.66%' }} />
                 </div>
                 {/* 四角拖拽手柄 */}
-                <div className="crop-handle nw" onMouseDown={(e) => onMouseDown(e, "nw")} />
-                <div className="crop-handle ne" onMouseDown={(e) => onMouseDown(e, "ne")} />
-                <div className="crop-handle sw" onMouseDown={(e) => onMouseDown(e, "sw")} />
-                <div className="crop-handle se" onMouseDown={(e) => onMouseDown(e, "se")} />
+                <div className="crop-handle nw" onMouseDown={e => onMouseDown(e, 'nw')} />
+                <div className="crop-handle ne" onMouseDown={e => onMouseDown(e, 'ne')} />
+                <div className="crop-handle sw" onMouseDown={e => onMouseDown(e, 'sw')} />
+                <div className="crop-handle se" onMouseDown={e => onMouseDown(e, 'se')} />
               </div>
             </>
           )}
@@ -243,18 +251,11 @@ const BackgroundEditor: React.FC<BackgroundEditorProps> = ({
         {/* 透明度滑块 */}
         <div className="bg-editor-controls">
           <span className="bg-editor-label">透明度</span>
-          <Slider
-            min={0}
-            max={100}
-            value={opacity}
-            onChange={setOpacity}
-            tooltip={{ formatter: (v) => `${v}%` }}
-            style={{ flex: 1 }}
-          />
+          <Slider min={0} max={100} value={opacity} label="透明度" onChange={setOpacity} />
           <span className="bg-editor-value">{opacity}%</span>
         </div>
       </div>
-    </Modal>
+    </Dialog>
   )
 }
 

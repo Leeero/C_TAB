@@ -1,18 +1,44 @@
-.icon-color-row {
+.category-form {
   display: flex;
+  flex-direction: column;
   gap: 16px;
-  width: 100%;
 }
 
-.icon-color-row .ant-form-item {
-  flex: 1;
+.category-color-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
 }
 
-.ant-form-item-label {
-  padding-bottom: 4px;
+.category-color-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+  transition: transform var(--dur-1) var(--ease), box-shadow var(--dur-1) var(--ease);
 }
 
-.ant-form-item-label > label {
-  font-size: 14px;
-  color: var(--text);
+.category-color-dot:hover {
+  transform: scale(1.08);
+}
+
+.category-color-dot.is-active {
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12), 0 0 0 2px var(--surface), 0 0 0 4px var(--accent);
+}
+
+.category-color-dot--none {
+  position: relative;
+  background: var(--surface-3);
+  border: 1px dashed var(--border-strong);
+}
+
+.category-color-dot--none::after {
+  content: '';
+  position: absolute;
+  inset: 50% 4px auto;
+  height: 1.5px;
+  background: var(--text-faint);
+  transform: rotate(-45deg);
 }

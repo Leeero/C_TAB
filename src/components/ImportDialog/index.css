@@ -1,76 +1,59 @@
 .import-dialog-body {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
-.import-file-line {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-size: 13px;
-  color: var(--text-secondary);
-  word-break: break-all;
-}
-
-.import-file-line strong {
-  color: var(--text);
-  font-size: 14px;
-}
-
-.import-radio-list {
+.import-mode-list {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.import-mode-card {
+/* 预计结果：四格统计，数字用 tabular-nums 对齐 */
+.import-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--border);
+  overflow: hidden;
+}
+
+.import-stat {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 10px 12px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border);
-  cursor: pointer;
-  transition: border-color 0.2s ease, background 0.2s ease;
+  gap: 3px;
+  padding: 11px 12px;
+  background: var(--surface);
 }
 
-.import-mode-card.active {
-  border-color: var(--accent);
-  background: rgba(var(--accent-rgb), 0.06);
+.import-stat__label {
+  font-size: calc(11px * var(--ui-scale));
+  color: var(--text-tertiary);
+  white-space: nowrap;
 }
 
-.import-mode-card .ant-radio-wrapper {
-  color: var(--text);
+.import-stat__value {
+  font-size: calc(20px * var(--ui-scale));
   font-weight: 500;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  line-height: 1.2;
 }
 
-.import-mode-hint {
-  padding-left: 24px;
-  font-size: 12px;
-  line-height: 1.5;
+.import-stat__value--muted {
   color: var(--text-tertiary);
 }
 
-.import-preview {
-  padding: 10px 12px;
-  border-radius: var(--radius-md);
-  background: var(--surface-muted);
-  font-size: 13px;
-  line-height: 1.7;
-  color: var(--text);
+.import-dialog-hint {
+  font-size: calc(12px * var(--ui-scale));
+  color: var(--text-tertiary);
+  margin-right: 4px;
 }
 
-.import-preview-title {
-  font-weight: 500;
-  margin-bottom: 2px;
-}
-
-.import-preview ul {
-  margin: 0;
-  padding-left: 18px;
-}
-
-.import-preview p {
-  margin: 0;
+.mono {
+  font-family: var(--font-mono);
 }

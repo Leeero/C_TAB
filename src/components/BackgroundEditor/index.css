@@ -1,7 +1,17 @@
+/* ==========================================================================
+   背景图编辑器：裁剪遮罩 + 三分线 + 四角手柄。
+   颜色只取 token；遮罩是「压暗照片」的摄影层，与主题无关，故单独提为局部变量。
+   ========================================================================== */
+
 .bg-editor {
+  --editor-scrim: rgba(0, 0, 0, 0.55);
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+
+:root[data-theme='dark'] .bg-editor {
+  --editor-scrim: rgba(0, 0, 0, 0.7);
 }
 
 /* 裁剪预览区 */
@@ -9,8 +19,9 @@
   position: relative;
   width: 100%;
   height: 380px;
-  background: #1a1a1a;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface-3);
   overflow: hidden;
   user-select: none;
 }
@@ -28,24 +39,21 @@
 /* 半透明遮罩 */
 .bg-editor-mask {
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  inset: 0;
   pointer-events: none;
 }
 
 .bg-editor-shade {
   position: absolute;
-  background: rgba(0, 0, 0, 0.55);
+  background: var(--editor-scrim);
 }
 
 /* 裁剪框 */
 .bg-editor-cropbox {
   position: absolute;
-  border: 2px solid #fff;
+  border: 2px solid var(--text);
   cursor: move;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--shadow-sm);
 }
 
 /* 三分线 */
@@ -60,7 +68,8 @@
   top: 0;
   bottom: 0;
   width: 1px;
-  background: rgba(255, 255, 255, 0.4);
+  background: var(--text);
+  opacity: 0.4;
 }
 
 .bg-editor-grid-h {
@@ -68,24 +77,32 @@
   left: 0;
   right: 0;
   height: 1px;
-  background: rgba(255, 255, 255, 0.4);
+  background: var(--text);
+  opacity: 0.4;
 }
 
 /* 拖拽手柄 */
 .crop-handle {
   position: absolute;
-  width: 12px;
-  height: 12px;
-  background: #fff;
-  border: 1px solid rgba(0, 0, 0, 0.2);
-  border-radius: 2px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-xs);
+  background: var(--text);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-sm);
 }
 
-.crop-handle.nw { top: -6px; left: -6px; cursor: nw-resize; }
-.crop-handle.ne { top: -6px; right: -6px; cursor: ne-resize; }
-.crop-handle.sw { bottom: -6px; left: -6px; cursor: sw-resize; }
-.crop-handle.se { bottom: -6px; right: -6px; cursor: se-resize; }
+/* 视觉 14px，热区向外扩到 28px 便于精准拖拽 */
+.crop-handle::before {
+  content: '';
+  position: absolute;
+  inset: -7px;
+}
+
+.crop-handle.nw { top: -7px; left: -7px; cursor: nw-resize; }
+.crop-handle.ne { top: -7px; right: -7px; cursor: ne-resize; }
+.crop-handle.sw { bottom: -7px; left: -7px; cursor: sw-resize; }
+.crop-handle.se { bottom: -7px; right: -7px; cursor: se-resize; }
 
 /* 控制区 */
 .bg-editor-controls {
@@ -94,15 +111,21 @@
   gap: 12px;
 }
 
+.bg-editor-controls .ui-range {
+  flex: 1;
+  min-width: 0;
+}
+
 .bg-editor-label {
-  font-size: 13px;
+  font-size: calc(13px * var(--ui-scale));
   color: var(--text-secondary);
   white-space: nowrap;
   min-width: 50px;
 }
 
 .bg-editor-value {
-  font-size: 13px;
+  font-size: calc(13px * var(--ui-scale));
+  font-variant-numeric: tabular-nums;
   color: var(--text);
   min-width: 36px;
   text-align: right;

@@ -1,0 +1,292 @@
+/* ============================================================================
+   C_TAB · 设计语言 v1 —— 「静默工作台 / Quiet Workbench」
+   tokens.css  颜色 / 字体 / 间距 / 圆角 / 阴影 / 动效 / 密度
+   一切组件样式只消费这里的变量，换肤与密度切换只改 <html> 上的属性。
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* ── 字体 ───────────────────────────────────────────── */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+
+  --fs-11: 11px;
+  --fs-12: 12px;
+  --fs-13: 13px;
+  --fs-14: 14px;
+  --fs-16: 16px;
+  --fs-20: 20px;
+  --fs-26: 26px;
+  --fs-34: 34px;
+
+  --lh-tight: 1.25;
+  --lh-normal: 1.5;
+  --lh-loose: 1.7;
+
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+
+  --tracking-tight: -0.011em;
+  --tracking-normal: 0;
+  --tracking-wide: 0.06em;
+
+  /* ── 间距（4 的倍数） ───────────────────────────────── */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-10: 40px;
+  --s-12: 48px;
+  --s-16: 64px;
+
+  /* ── 圆角 ───────────────────────────────────────────── */
+  --r-xs: 6px;
+  --r-sm: 8px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-xl: 18px;
+  --r-2xl: 22px;
+  --r-full: 999px;
+
+  /* ── 颜色：纸感浅色 ────────────────────────────────── */
+  --bg: #f6f6f3;
+  --bg-tint: #efefea;
+  --surface: #ffffff;
+  --surface-2: #fafaf7;
+  --surface-3: #f1f1ec;
+  --surface-inset: #f4f4ef;
+
+  --ink: #17181a;
+  --ink-2: #5b5f66;
+  --ink-3: #8a8e95;
+  --ink-4: #b5b9bf;
+
+  --hairline: #e7e6e0;
+  --hairline-2: #d6d5ce;
+  --hairline-3: #c2c1b9;
+
+  /* 强调色：墨蓝 */
+  --accent: #3a5bc7;
+  --accent-hover: #4b6cd8;
+  --accent-press: #2c489f;
+  --accent-soft: #eef1fb;
+  --accent-soft-2: #e2e8f8;
+  --accent-ink: #2b459c;
+  --on-accent: #ffffff;
+  --accent-ring: rgba(58, 91, 199, 0.26);
+
+  /* 语义色 */
+  --danger: #c2453d;
+  --danger-hover: #d0554d;
+  --danger-soft: #fbeeed;
+  --danger-ink: #a13630;
+  --warn: #a9711a;
+  --warn-soft: #fbf3e3;
+  --warn-ink: #8a5b12;
+  --ok: #2c7a58;
+  --ok-soft: #eaf4ee;
+
+  /* ── 阴影：只给浮层，静止表面一律用 hairline ───────── */
+  --sh-1: 0 1px 2px rgba(20, 21, 24, 0.05);
+  --sh-2: 0 2px 6px rgba(20, 21, 24, 0.05), 0 14px 30px -18px rgba(20, 21, 24, 0.22);
+  --sh-3: 0 4px 12px rgba(20, 21, 24, 0.06), 0 32px 64px -28px rgba(20, 21, 24, 0.3);
+  --sh-inset: inset 0 1px 2px rgba(20, 21, 24, 0.04);
+
+  /* ── 动效 ──────────────────────────────────────────── */
+  --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --dur-1: 110ms;
+  --dur-2: 170ms;
+  --dur-3: 240ms;
+
+  /* ── 密度（默认 standard） ─────────────────────────── */
+  --card-min: 176px;
+  --card-h: 56px;
+  --grid-gap: 10px;
+  --pad-page: 26px;
+  --rail-w: 78px;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #0f1012;
+  --bg-tint: #131416;
+  --surface: #17181b;
+  --surface-2: #1b1d21;
+  --surface-3: #212328;
+  --surface-inset: #121316;
+
+  --ink: #eceef1;
+  --ink-2: #a2a7ae;
+  --ink-3: #757b83;
+  --ink-4: #565c64;
+
+  --hairline: #262930;
+  --hairline-2: #33373f;
+  --hairline-3: #444a54;
+
+  --accent: #6f8bff;
+  --accent-hover: #859cff;
+  --accent-press: #5b77ef;
+  --accent-soft: #1a2136;
+  --accent-soft-2: #212a45;
+  --accent-ink: #9cb0ff;
+  --on-accent: #0e1014;
+  --accent-ring: rgba(111, 139, 255, 0.34);
+
+  --danger: #e07068;
+  --danger-hover: #ea8078;
+  --danger-soft: #2a1a1a;
+  --danger-ink: #f0908a;
+  --warn: #d6a44a;
+  --warn-soft: #241f13;
+  --warn-ink: #e2bb74;
+  --ok: #5bbd93;
+  --ok-soft: #14231d;
+
+  --sh-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --sh-2: 0 2px 8px rgba(0, 0, 0, 0.4), 0 18px 36px -20px rgba(0, 0, 0, 0.7);
+  --sh-3: 0 4px 14px rgba(0, 0, 0, 0.45), 0 36px 72px -30px rgba(0, 0, 0, 0.8);
+  --sh-inset: inset 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+/* ── 密度档位：只改三个变量，所有卡片网格自动跟随 ────── */
+:root[data-density='compact'] {
+  --card-min: 132px;
+  --card-h: 46px;
+  --grid-gap: 7px;
+}
+
+:root[data-density='list'] {
+  --card-min: 100%;
+  --card-h: 46px;
+  --grid-gap: 4px;
+}
+
+/* ── 基础重置 ────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--fs-14);
+  line-height: var(--lh-normal);
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+/* 覆盖层在未激活时必须让位给 hidden 属性 */
+[hidden] {
+  display: none !important;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--r-xs);
+}
+
+::selection {
+  background: var(--accent-soft-2);
+  color: var(--ink);
+}
+
+/* 滚动条：细，悬停才显形 */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: transparent;
+  border: 3px solid transparent;
+  border-radius: var(--r-full);
+  background-clip: content-box;
+  box-shadow: inset 0 0 0 10px var(--hairline-2);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  box-shadow: inset 0 0 0 10px var(--hairline-3);
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ── 排版工具类 ──────────────────────────────────────── */
+.t-11 { font-size: var(--fs-11); }
+.t-12 { font-size: var(--fs-12); }
+.t-13 { font-size: var(--fs-13); }
+.t-14 { font-size: var(--fs-14); }
+.t-20 { font-size: var(--fs-20); }
+
+.muted { color: var(--ink-2); }
+.subtle { color: var(--ink-3); }
+.faint { color: var(--ink-4); }
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.eyebrow {
+  font-size: var(--fs-11);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.truncate {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

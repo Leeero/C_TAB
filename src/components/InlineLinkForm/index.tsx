@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { FC, KeyboardEvent } from 'react'
-import { Button, Input } from 'antd'
-import type { InputRef } from 'antd'
+import { Button, Input } from '../../ui'
 import { normalizeUrl } from '../../shared/db/schema'
 import './index.css'
 
@@ -34,13 +33,47 @@ const InlineLinkForm: FC<InlineLinkFormProps> = ({
   const [title, setTitle] = useState(initialTitle)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const urlRef = useRef<InputRef>(null)
-  const titleRef = useRef<InputRef>(null)
+  const [place, setPlace] = useState<{ left: number; top: number; width: number } | null>(null)
+  const urlRef = useRef<HTMLInputElement>(null)
+  const titleRef = useRef<HTMLInputElement>(null)
+  const cellRef = useRef<HTMLDivElement>(null)
+  const formRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (mode === 'add') urlRef.current?.focus()
     else titleRef.current?.focus()
   }, [mode])
+
+  // 以浮层形式锚定在占位单元格上方，不参与网格行高计算，避免把整行撑高
+  const position = useCallback(() => {
+    const cell = cellRef.current
+    const form = formRef.current
+    if (!cell || !form) return
+    const rect = cell.getBoundingClientRect()
+    const width = Math.min(300, window.innerWidth - 16)
+    const height = form.offsetHeight || 140
+    const left = Math.min(Math.max(8, rect.left), Math.max(8, window.innerWidth - width - 8))
+    let top = rect.bottom + 6
+    if (top + height > window.innerHeight - 8) top = Math.max(8, rect.top - height - 6)
+    setPlace(previous => (
+      previous && previous.left === left && previous.top === top && previous.width === width
+        ? previous
+        : { left, top, width }
+    ))
+  }, [])
+
+  useLayoutEffect(() => {
+    position()
+  })
+
+  useEffect(() => {
+    window.addEventListener('resize', position)
+    window.addEventListener('scroll', position, true)
+    return () => {
+      window.removeEventListener('resize', position)
+      window.removeEventListener('scroll', position, true)
+    }
+  }, [position])
 
   const submit = async (): Promise<void> => {
     const normalized = normalizeUrl(url)
@@ -77,11 +110,21 @@ const InlineLinkForm: FC<InlineLinkFormProps> = ({
   }
 
   return (
-    <div className="inline-form-cell">
-      <div className="inline-link-form" onKeyDown={handleKeyDown}>
+    <div className="inline-form-cell" ref={cellRef}>
+      <div
+        ref={formRef}
+        className="inline-link-form"
+        onKeyDown={handleKeyDown}
+        aria-busy={busy}
+        style={{
+          left: place?.left ?? 0,
+          top: place?.top ?? 0,
+          width: place?.width ?? 300,
+        }}
+      >
         <Input
           ref={urlRef}
-          size="small"
+          className="inline-link-form__input"
           placeholder="example.com 或 https://…"
           value={url}
           onChange={event => setUrl(event.target.value)}
@@ -89,7 +132,7 @@ const InlineLinkForm: FC<InlineLinkFormProps> = ({
         />
         <Input
           ref={titleRef}
-          size="small"
+          className="inline-link-form__input"
           placeholder={mode === 'add' ? '标题（可选，留空使用域名）' : '标题'}
           value={title}
           onChange={event => setTitle(event.target.value)}
@@ -98,9 +141,16 @@ const InlineLinkForm: FC<InlineLinkFormProps> = ({
         />
         {error && <div className="inline-form-error" role="alert">{error}</div>}
         <div className="inline-form-actions">
-          <Button size="small" type="primary" loading={busy} onClick={() => { void submit() }}>保存</Button>
-          <Button size="small" onClick={onCancel}>取消</Button>
-          {onMore && <Button size="small" type="link" onClick={onMore}>更多选项…</Button>}
+          <Button
+            size="sm"
+            variant="primary"
+            disabled={busy}
+            onClick={() => { void submit() }}
+          >
+            {busy ? '保存中…' : '保存'}
+          </Button>
+          <Button size="sm" onClick={onCancel}>取消</Button>
+          {onMore && <Button size="sm" variant="ghost" onClick={onMore}>更多选项…</Button>}
         </div>
       </div>
     </div>

@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light" data-density="standard">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>C_TAB · 视觉稿 v1 · 交互状态</title>
+    <link rel="stylesheet" href="./tokens.css" />
+    <link rel="stylesheet" href="./ui.css" />
+    <link rel="stylesheet" href="./screens.css" />
+  </head>
+  <body>
+    <main class="doc">
+      <header class="doc__head">
+        <div>
+          <h1 class="doc__title">交互状态 · 就地可编辑</h1>
+          <p class="doc__lead">
+            去掉弹窗表单：改名、改网址都在原地完成；所有危险动作都通过右键菜单进入，并配一个可撤销的 Toast。
+            卡片只有四种状态——默认、悬停、失效、拖拽落点，其余信息交给文字层级承担。
+          </p>
+        </div>
+        <div class="doc__meta">v1 · 状态板<br />8 组交互</div>
+      </header>
+
+      <div class="board-grid">
+        <!-- 1 卡片状态 -->
+        <div class="board board--wide">
+          <div class="board__title">
+            链接卡的四个状态
+            <span class="tag tag--outline">默认 / 悬停 / 失效 / 拖拽落点</span>
+          </div>
+          <div class="board__stage">
+            <div class="grid" style="--card-min: 200px">
+              <div class="link-card">
+                <span class="link-card__tile link-card__tile--a">GH</span>
+                <span class="link-card__body">
+                  <span class="link-card__title">GitHub</span>
+                  <span class="link-card__host">github.com</span>
+                </span>
+              </div>
+
+              <div class="link-card link-card--hover">
+                <span class="link-card__tile link-card__tile--d">F</span>
+                <span class="link-card__body">
+                  <span class="link-card__title">Figma</span>
+                  <span class="link-card__host">figma.com</span>
+                </span>
+                <button class="link-card__more" type="button" aria-label="更多操作">
+                  <svg class="icon"><use href="#i-more" /></svg>
+                </button>
+              </div>
+
+              <div class="link-card link-card--broken">
+                <span class="link-card__tile">X</span>
+                <span class="link-card__body">
+                  <span class="link-card__title">已失效站点</span>
+                  <span class="link-card__host">old.example.com</span>
+                </span>
+              </div>
+
+              <div class="link-card drag-target">
+                <span class="link-card__tile link-card__tile--b">N</span>
+                <span class="link-card__body">
+                  <span class="link-card__title">Notion</span>
+                  <span class="link-card__host">拖到这里可换分类</span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2 就地编辑 -->
+        <div class="board">
+          <div class="board__title">
+            就地编辑
+            <span class="tag tag--outline">双击标题进入</span>
+          </div>
+          <div class="board__stage">
+            <div class="inline-edit">
+              <div class="input"><input value="GitHub" /></div>
+              <div class="input"><input value="https://github.com" /></div>
+              <div class="row">
+                <button class="btn btn--primary btn--sm" type="button">保存</button>
+                <button class="btn btn--sm" type="button">取消</button>
+                <span class="spacer"></span>
+                <button class="btn btn--sm btn--ghost" type="button">
+                  <svg class="icon"><use href="#i-more" /></svg>
+                  更多字段
+                </button>
+              </div>
+            </div>
+            <div class="t-11 subtle">⌘↵ 保存 · esc 取消 · Tab 在标题与网址间切换</div>
+          </div>
+        </div>
+
+        <!-- 3 右键菜单 -->
+        <div class="board">
+          <div class="board__title">
+            右键菜单
+            <span class="tag tag--outline">替代悬浮按钮</span>
+          </div>
+          <div class="board__stage" style="align-items: flex-start">
+            <div class="menu">
+              <div class="menu__label">分类 · 开发</div>
+              <button class="menu__item" type="button">
+                <svg class="icon"><use href="#i-plus" /></svg>添加链接
+                <span class="menu__hint">A</span>
+              </button>
+              <button class="menu__item" type="button">
+                <svg class="icon"><use href="#i-edit" /></svg>重命名
+                <span class="menu__hint">F2</span>
+              </button>
+              <button class="menu__item" type="button">
+                <svg class="icon"><use href="#i-tag" /></svg>更换图标
+              </button>
+              <button class="menu__item" type="button">
+                <svg class="icon"><use href="#i-layers" /></svg>折叠此分类
+              </button>
+              <div class="menu__sep"></div>
+              <button class="menu__item menu__item--danger" type="button">
+                <svg class="icon"><use href="#i-trash" /></svg>删除分类
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 密度 -->
+        <div class="board board--wide">
+          <div class="board__title">
+            密度三档
+            <span class="tag tag--outline">只改卡片网格，不改字号</span>
+          </div>
+          <div class="board__stage" style="gap: 16px">
+            <div>
+              <div class="eyebrow" style="margin-bottom: 6px">紧凑 · 132 / 46</div>
+              <div class="grid" style="--card-min: 132px; --card-h: 42px; --grid-gap: 6px">
+                <div class="link-card">
+                  <span class="link-card__tile" style="width: 24px; height: 24px; font-size: 10.5px">GH</span>
+                  <span class="link-card__body"><span class="link-card__title">GitHub</span></span>
+                </div>
+                <div class="link-card">
+                  <span class="link-card__tile" style="width: 24px; height: 24px; font-size: 10.5px">MD</span>
+                  <span class="link-card__body"><span class="link-card__title">MDN</span></span>
+                </div>
+                <div class="link-card">
+                  <span class="link-card__tile" style="width: 24px; height: 24px; font-size: 10.5px">VT</span>
+                  <span class="link-card__body"><span class="link-card__title">Vite</span></span>
+                </div>
+                <div class="link-card">
+                  <span class="link-card__tile" style="width: 24px; height: 24px; font-size: 10.5px">R</span>
+                  <span class="link-card__body"><span class="link-card__title">React</span></span>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="eyebrow" style="margin-bottom: 6px">标准 · 176 / 56（默认）</div>
+              <div class="grid" style="--card-min: 176px">
+                <div class="link-card">
+                  <span class="link-card__tile link-card__tile--a">GH</span>
+                  <span class="link-card__body">
+                    <span class="link-card__title">GitHub</span>
+                    <span class="link-card__host">github.com</span>
+                  </span>
+                </div>
+                <div class="link-card">
+                  <span class="link-card__tile link-card__tile--b">MD</span>
+                  <span class="link-card__body">
+                    <span class="link-card__title">MDN</span>
+                    <span class="link-card__host">developer.mozilla.org</span>
+                  </span>
+                </div>
+                <div class="link-card">
+                  <span class="link-card__tile link-card__tile--e">VT</span>
+                  <span class="link-card__body">
+                    <span class="link-card__title">Vite</span>
+                    <span class="link-card__host">vite.dev</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="eyebrow" style="margin-bottom: 6px">列表 · 单列 + 行内操作</div>
+              <div class="grid" style="grid-template-columns: 1fr; --grid-gap: 5px">
+                <div class="link-card" style="border-radius: var(--r-md)">
+                  <span class="link-card__tile link-card__tile--a">GH</span>
+                  <span class="link-card__body">
+                    <span class="link-card__title">GitHub</span>
+                    <span class="link-card__host">github.com</span>
+                  </span>
+                  <span class="tag">开发</span>
+                </div>
+                <div class="link-card" style="border-radius: var(--r-md)">
+                  <span class="link-card__tile link-card__tile--c">HN</span>
+                  <span class="link-card__body">
+                    <span class="link-card__title">Hacker News</span>
+                    <span class="link-card__host">news.ycombinator.com</span>
+                  </span>
+                  <span class="tag">资讯</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5 空状态 -->
+        <div class="board">
+          <div class="board__title">
+            空状态
+            <span class="tag tag--outline">首屏与筛选为空共用</span>
+          </div>
+          <div class="board__stage">
+            <div class="empty" style="padding: 14px 8px">
+              <div class="empty__art">
+                <svg class="icon icon--20"><use href="#i-folder" /></svg>
+              </div>
+              <div class="empty__title">“开发”分类还是空的</div>
+              <div class="empty__desc">把常用站点拖进这个分类，或直接从 Chrome 书签导入。</div>
+              <div class="empty__actions">
+                <button class="btn btn--primary btn--sm" type="button">添加链接</button>
+                <button class="btn btn--sm" type="button">导入书签</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6 焦点与键盘 -->
+        <div class="board">
+          <div class="board__title">
+            键盘与焦点
+            <span class="tag tag--outline">2px 焦点环，全站可见</span>
+          </div>
+          <div class="board__stage">
+            <div class="row">
+              <button class="btn kbd-focus" type="button">焦点按钮</button>
+              <button class="btn" type="button">普通按钮</button>
+            </div>
+            <div class="link-card kbd-focus" style="max-width: 260px">
+              <span class="link-card__tile link-card__tile--d">F</span>
+              <span class="link-card__body">
+                <span class="link-card__title">Figma</span>
+                <span class="link-card__host">焦点中的卡片</span>
+              </span>
+            </div>
+            <table class="hotkey-table">
+              <tr><td>打开命令面板</td><td><span class="kbd">⌘</span><span class="kbd">K</span></td></tr>
+              <tr><td>切换分类</td><td><span class="kbd">⌥</span><span class="kbd">1</span>–<span class="kbd">9</span></td></tr>
+              <tr><td>新建链接</td><td><span class="kbd">N</span></td></tr>
+            </table>
+          </div>
+        </div>
+
+        <!-- 7 Toast 与 dock -->
+        <div class="board">
+          <div class="board__title">
+            反馈：Toast 与底栏
+            <span class="tag tag--outline">破坏性操作都可撤销</span>
+          </div>
+          <div class="board__stage">
+            <div class="toast" style="align-self: flex-start">
+              已删除「Hacker News」
+              <button class="toast__action" type="button">撤销</button>
+            </div>
+            <div class="row" style="gap: 4px">
+              <div class="dock" style="box-shadow: var(--sh-1)">
+                <button class="dock__item tint-a" type="button" aria-label="GitHub">GH</button>
+                <button class="dock__item tint-d" type="button" aria-label="Figma">F</button>
+                <button class="dock__item tint-c" type="button" aria-label="掘金">掘</button>
+              </div>
+              <span class="t-11 subtle">悬停上浮 4px</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 8 分类轨道 -->
+        <div class="board">
+          <div class="board__title">
+            分类轨道
+            <span class="tag tag--outline">选中 / 悬停 / 计数</span>
+          </div>
+          <div class="board__stage">
+            <div class="mini-rail">
+              <button class="rail__item" type="button" aria-current="true">
+                <svg class="icon"><use href="#i-grid" /></svg>
+                全部
+              </button>
+              <button class="rail__item" type="button">
+                <svg class="icon"><use href="#i-bolt" /></svg>
+                开发
+              </button>
+              <button class="rail__item" type="button" style="color: var(--ink); background: var(--surface)">
+                <svg class="icon"><use href="#i-layers" /></svg>
+                设计
+              </button>
+              <button class="rail__item" type="button">
+                <svg class="icon"><use href="#i-bookmark" /></svg>
+                阅读
+              </button>
+            </div>
+            <div class="row" style="align-self: flex-start">
+              <span class="tip tip--top">拖到分类上即移动</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 9 加载骨架 -->
+        <div class="board">
+          <div class="board__title">
+            加载骨架
+            <span class="tag tag--outline">只在首屏出现，≤ 300ms</span>
+          </div>
+          <div class="board__stage">
+            <div class="grid" style="--card-min: 176px; --card-h: 56px">
+              <div class="skel" style="height: 56px; border-radius: var(--r-lg)"></div>
+              <div class="skel" style="height: 56px; border-radius: var(--r-lg)"></div>
+              <div class="skel" style="height: 56px; border-radius: var(--r-lg)"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script src="./mock.js"></script>
+  </body>
+</html>

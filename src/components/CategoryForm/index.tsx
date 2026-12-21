@@ -1,79 +1,104 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-/*
- * @Author       : leroli
- * @Date         : 2024-12-24 14:41:55
- * @LastEditors  : leroli
- * @LastEditTime : 2024-12-24 16:30:09
- * @Description  : 
- */
-import React from 'react'
-import { Form, Input, ColorPicker, Space } from 'antd'
-import type { FormInstance } from 'antd/es/form'
+import { useId, useState } from 'react'
+import type { FC } from 'react'
+import { Input } from '../../ui'
+import { ACCENT_PRESETS } from '../../utils/theme'
 import IconSelect from '../IconSelect'
 import './index.css'
 
-interface CategoryFormProps {
-  form: FormInstance
-  initialValues?: any
-  onFinish: (values: any) => void
+export interface CategoryFormValues {
+  name: string
+  icon: string
+  color?: string
 }
 
-const CategoryForm: React.FC<CategoryFormProps> = ({ form, initialValues, onFinish }) => {
-  // 处理表单提交
-  const handleFinish = (values: any) => {
-    // 转换颜色值
-    const formattedValues = {
-      ...values,
-      color: typeof values.color === 'string' 
-        ? values.color 
-        : values.color?.toHexString?.() || values.color?.metaColor?.toHexString() || values.color
-    }
-    onFinish(formattedValues)
-  }
+interface CategoryFormProps {
+  initialValues?: Partial<CategoryFormValues>
+  onSubmit: (values: CategoryFormValues) => void
+  /** 由外层 Dialog 的提交按钮通过 form 属性关联 */
+  formId?: string
+  autoFocus?: boolean
+}
+
+const MAX_NAME = 10
+
+/**
+ * 分类表单：受控实现（不再依赖 antd Form）。
+ * 校验只有两条：名称必填、≤10 字；图标必选。
+ */
+const CategoryForm: FC<CategoryFormProps> = ({ initialValues, onSubmit, formId, autoFocus = false }) => {
+  const nameId = useId()
+  const [name, setName] = useState(initialValues?.name ?? '')
+  const [icon, setIcon] = useState(initialValues?.icon ?? 'AppstoreOutlined')
+  const [color, setColor] = useState<string | undefined>(initialValues?.color)
+  const [touched, setTouched] = useState(false)
+
+  const trimmed = name.trim()
+  const nameError = touched && trimmed.length === 0 ? '请输入分类名称' : undefined
 
   return (
-    <Form
-      form={form}
-      initialValues={{
-        ...initialValues,
-        // 确保初始颜色值正确
-        color: initialValues?.color ? initialValues.color : undefined
+    <form
+      id={formId}
+      className="category-form"
+      noValidate
+      onSubmit={event => {
+        event.preventDefault()
+        setTouched(true)
+        if (trimmed.length === 0) return
+        onSubmit({ name: trimmed, icon, color })
       }}
-      layout="vertical"
-      requiredMark={false}
-      onFinish={handleFinish}
     >
-      <Form.Item
-        name="name"
-        label="分类名称"
-        rules={[{ required: true, message: '请输入分类名称' }]}
-      >
-        <Input maxLength={10} showCount />
-      </Form.Item>
+      <div className="ui-field">
+        <label className="ui-field__label" htmlFor={nameId}>
+          分类名称
+        </label>
+        <Input
+          id={nameId}
+          value={name}
+          maxLength={MAX_NAME}
+          autoFocus={autoFocus}
+          invalid={Boolean(nameError)}
+          placeholder="例如：开发、设计、阅读"
+          onChange={event => setName(event.target.value)}
+          onBlur={() => setTouched(true)}
+          suffix={`${name.length}/${MAX_NAME}`}
+        />
+        {nameError ? (
+          <span className="ui-field__hint ui-field__hint--error">{nameError}</span>
+        ) : (
+          <span className="ui-field__hint">用于分类轨道与分区标题。</span>
+        )}
+      </div>
 
-      <Space className="icon-color-row">
-        <Form.Item
-          name="icon"
-          label="分类图标"
-          rules={[{ required: true, message: '请选择图标' }]}
-        >
-          <IconSelect />
-        </Form.Item>
+      <div className="ui-field">
+        <span className="ui-field__label">分类图标</span>
+        <IconSelect value={icon} onChange={setIcon} />
+      </div>
 
-        <Form.Item
-          name="color"
-          label="图标颜色"
-          getValueFromEvent={(color) => {
-            // 处理颜色选择器的值
-            if (typeof color === 'string') return color
-            return color?.toHexString?.() || color?.metaColor?.toHexString() || color
-          }}
-        >
-          <ColorPicker format="hex" />
-        </Form.Item>
-      </Space>
-    </Form>
+      <div className="ui-field">
+        <span className="ui-field__label">图标颜色</span>
+        <div className="category-color-row">
+          <button
+            type="button"
+            className={`category-color-dot category-color-dot--none ${color ? '' : 'is-active'}`.trim()}
+            onClick={() => setColor(undefined)}
+            aria-label="不设置颜色"
+            title="跟随强调色"
+          />
+          {ACCENT_PRESETS.map(preset => (
+            <button
+              key={preset.id}
+              type="button"
+              className={`category-color-dot ${color === preset.hex ? 'is-active' : ''}`.trim()}
+              style={{ background: preset.hex }}
+              onClick={() => setColor(preset.hex)}
+              aria-label={preset.name}
+              title={preset.name}
+            />
+          ))}
+        </div>
+      </div>
+    </form>
   )
 }
 
-export default CategoryForm 
+export default CategoryForm
